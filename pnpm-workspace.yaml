@@ -1,0 +1,24 @@
+packages: []
+
+allowBuilds:
+  # Hooks install through the prepare script instead.
+  lefthook: false
+  # Next optimises images with it.
+  sharp: true
+
+minimumReleaseAgeExclude:
+  - '@babel/code-frame@7.29.17'
+  - '@babel/compat-data@7.29.17'
+  - '@babel/helper-compilation-targets@7.29.17'
+  - '@babel/helper-globals@7.29.17'
+  - '@babel/helper-plugin-utils@7.29.17'
+  - '@babel/helper-string-parser@7.29.17'
+  - '@babel/helper-validator-identifier@7.29.17'
+  - '@babel/helper-validator-option@7.29.17'
+  - '@babel/plugin-syntax-jsx@7.29.17'
+
+overrides:
+  # get-uri asks for 5.x, which has no patched release.
+  'basic-ftp@<6.2.1': ^6.2.6
+  # The shadcn CLI still uses ts-morph's older minimatch range.
+  '@ts-morph/common@0.27.0>minimatch': 11.0.10
