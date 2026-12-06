@@ -13,11 +13,11 @@ export function Logo() {
     // The spaces keep the words apart in the text a link's name is checked against; flex ignores them.
     <span translate="no" className="flex items-center gap-2 text-foreground">
       <LogoMark className="size-6 shrink-0" />{' '}
-      <span className={cn(wordmark.className, 'text-2xl leading-none tracking-tight')}>7Ovr</span>{' '}
+      <span className={cn(wordmark.className, 'text-2xl leading-none tracking-tight')}>Kaos</span>{' '}
       <span aria-hidden="true" className="text-sm text-muted-foreground">
         /
       </span>{' '}
-      <span className="text-sm font-medium text-muted-foreground">Landing</span>
+      <span className="text-sm font-medium text-muted-foreground">Digital</span>
     </span>
   )
 }
@@ -40,8 +40,8 @@ export function Wordmark() {
   return (
     <svg viewBox="0 0 476 120" aria-hidden="true" className="w-full fill-current">
       <LogoMark x={-1} y={26} width={89} height={89} />
-      <text x="113" y="104" fontSize="136" className={wordmark.className}>
-        7Ovr
+      <text x="113" y="104" fontSize="96" className={wordmark.className}>
+        Kaos
       </text>
     </svg>
   )

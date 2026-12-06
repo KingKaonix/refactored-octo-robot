@@ -28,7 +28,7 @@ export function SiteFooter() {
             </ButtonLink>
             <ButtonLink
               href={siteConfig.links.x}
-              aria-label="7Ovr On X"
+              aria-label="Kaos Digital On X"
               variant="outline"
               size="icon"
             >
@@ -36,7 +36,7 @@ export function SiteFooter() {
             </ButtonLink>
             <ButtonLink
               href={siteConfig.links.email}
-              aria-label="Email 7Ovr"
+              aria-label="Email Kaos Digital"
               variant="outline"
               size="icon"
             >

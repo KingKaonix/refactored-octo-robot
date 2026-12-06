@@ -1,78 +1,41 @@
 import { MessageCircleQuestionMarkIcon } from 'lucide-react'
 
-import { siteConfig } from '@/config/site'
-
 export type Faq = { question: string; answer: string }
 
 // Plain strings, so the section and its FAQPage JSON-LD read one source. Backticks render as inline code.
 export const faq = {
-  eyebrow: { icon: MessageCircleQuestionMarkIcon, lead: 'Before You', emphasis: 'Clone It' },
+  eyebrow: { icon: MessageCircleQuestionMarkIcon, lead: 'Questions', emphasis: 'Answered' },
   title: 'Questions & Answers',
-  description: 'What ships in the starter, what it costs, and how it fits your stack.',
+  description: 'What Kaos Digital offers and how we work with local businesses.',
   contact: {
     title: 'Still have a question?',
-    action: { label: 'Ask On GitHub', href: siteConfig.links.issues },
+    action: { label: 'Contact Us', href: 'mailto:hello@kaosnet.org' },
   },
   items: [
     {
-      question: 'What is the 7Ovr Landing Starter?',
+      question: 'What does Kaos Digital do?',
       answer:
-        'A free, open-source Next.js 16 starter for landing pages, built on shadcn/ui and Base UI. It includes a prerendered example page, editable sections and automated checks for metadata and accessibility.',
+        'We build and automate the systems local businesses need to run online — websites, booking, AI chat, and review management — all in one place.',
     },
     {
-      question: 'Is it free for commercial projects?',
+      question: 'Who is this for?',
       answer:
-        'Yes. The MIT license allows commercial use. Keep the copyright and license notice with copies or substantial portions of the source.',
+        'Local businesses that want to move faster online without juggling multiple tools and vendors. We handle setup, integration, and ongoing optimization.',
     },
     {
-      question: 'What do I need installed?',
+      question: 'Do you just build a website and leave?',
       answer:
-        'Node 24 or newer and pnpm 12 or newer. There is no global CLI to install and no account to create.',
+        'No. We stay — helping you automate operations, reduce manual work, and grow revenue with hands-on consulting, training, and ongoing optimization.',
     },
     {
-      question: 'What does tested mean here?',
+      question: 'What does the AI chatbot do?',
       answer:
-        'Playwright checks the built site for metadata, landmarks, readable content with JavaScript off, and noindex on preview deploys. CI also runs Lighthouse, unit tests, and lint, format and type checks.',
+        'It provides 24/7 customer support trained on your business. It answers questions, captures leads, and books appointments.',
     },
     {
-      question: 'Does the page work without JavaScript?',
+      question: 'How do I get started?',
       answer:
-        'Yes. Every section and FAQ answer is in the server-rendered HTML. Interactive controls and optional analytics use JavaScript.',
-    },
-    {
-      question: 'Where do I change the copy?',
-      answer:
-        'Site-wide details live in `src/config/site.ts`, and the copy lives in `src/content/`, one file per section. The sections only render what they are given.',
-    },
-    {
-      question: 'Does it include auth, a database or analytics?',
-      answer:
-        'Vercel Web Analytics is included and off by default. Enable it in your Vercel project and set `ENABLE_VERCEL_ANALYTICS=true` for Production. Authentication and a database are up to your app.',
-    },
-    {
-      question: 'How do I restyle it?',
-      answer:
-        'Build a preset on ui.shadcn.com/create and run `pnpm exec shadcn apply <code>`. Colors, radius and fonts all come from shadcn theme tokens, so every section follows.',
-    },
-    {
-      question: 'Can I add 7Ovr blocks to it?',
-      answer:
-        'Yes. It is a standard shadcn/ui project, so all 540+ blocks install straight into it, source included: free ones with `pnpm exec shadcn add @7ovr/<name>`, Pro ones from `@7ovr-pro` with a license key.',
-    },
-    {
-      question: 'Does it work with coding agents?',
-      answer:
-        'Yes. `CLAUDE.md` holds every convention and `AGENTS.md` points to it, so Claude Code, Codex and Cursor keep new pages and sections on the same patterns.',
-    },
-    {
-      question: 'Where can I deploy it?',
-      answer:
-        'Vercel works with no setup. It is a standard Next.js app, so any host that runs `next start` works too; there, set `SITE_URL` and `SITE_ENV=production` before you build, so canonicals and indexing are right.',
-    },
-    {
-      question: 'How do I keep it updated?',
-      answer:
-        'It is source you own, so nothing updates behind your back. Renovate keeps the dependencies current, and you pull in the upstream changes you want.',
+        'Book a free consultation. We’ll audit your current setup and show you exactly what to automate first.',
     },
   ] satisfies Faq[],
 }

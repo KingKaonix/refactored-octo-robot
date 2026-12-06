@@ -1,50 +1,42 @@
 import { RouteIcon } from 'lucide-react'
 
-import { siteConfig } from '@/config/site'
-
 export type StepVisual = 'clone' | 'content' | 'preset' | 'deploy'
 
 export const steps = {
-  eyebrow: { icon: RouteIcon, lead: 'From Clone', emphasis: 'To Deploy' },
-  title: 'Make It Yours In Four Steps',
+  eyebrow: { icon: RouteIcon, lead: 'Hands-On', emphasis: 'Consulting' },
+  title: 'How We Work',
   description:
-    'Run the template locally, change the page and theme, then check your domain and search metadata on the deployed site.',
-  primaryAction: { label: 'Browse Blocks', href: siteConfig.links.blocks },
-  secondaryAction: { label: 'Explore Pro', href: siteConfig.links.pro },
+    "Not just software — we work with your team to implement, optimize, and scale. From setup to ongoing strategy.",
+  primaryAction: { label: 'Request Consultation', href: '#contact' },
+  secondaryAction: { label: 'See Services', href: '#features' },
   items: [
     {
       visual: 'clone',
-      title: 'Clone The Starter',
+      title: 'Audit & Plan',
       description:
-        'Use the GitHub template or clone the repository, then run `pnpm install` and `pnpm dev`.',
-      link: { label: 'Quick Start', href: siteConfig.links.quickStart },
+        "We review your current setup and show you exactly what to automate first.",
+      link: { label: 'Get Started', href: '#contact' },
     },
     {
       visual: 'content',
-      title: 'Make It Yours',
+      title: 'Build & Integrate',
       description:
-        'Set the name and links in `src/config/site.ts`, and the copy in `src/content/`, one file per section.',
-      link: {
-        label: 'Site Config',
-        href: `${siteConfig.links.repository}/blob/master/src/config/site.ts`,
-      },
+        'We set up your website, booking, chat, and reviews — connected and ready to run.',
+      link: { label: 'See Services', href: '#features' },
     },
     {
       visual: 'preset',
-      title: 'Restyle With A Preset',
+      title: 'Train Your Team',
       description:
-        'Run `pnpm exec shadcn apply <code>` to apply your preset. Every section follows the new theme.',
-      link: { label: 'Create A Preset', href: siteConfig.links.presets },
+        'Hands-on training and documentation so your team can run with confidence.',
+      link: { label: 'Learn More', href: '#contact' },
     },
     {
       visual: 'deploy',
-      title: 'Deploy And Check Indexing',
+      title: 'Optimize & Grow',
       description:
-        'Deploy to Vercel. Canonicals and `sitemap.xml` point at your domain, and preview deploys stay `noindex`.',
-      link: {
-        label: 'SEO Tests',
-        href: `${siteConfig.links.repository}/blob/master/e2e/seo.spec.ts`,
-      },
+        'We stay — helping you automate operations, reduce manual work, and grow revenue.',
+      link: { label: 'Request Consultation', href: '#contact' },
     },
   ] satisfies {
     visual: StepVisual

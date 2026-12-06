@@ -1,34 +1,33 @@
 import {
   BookOpenCheckIcon,
   BotIcon,
-  GitPullRequestArrowIcon,
+  HandshakeIcon,
   type LucideIcon,
-  ShieldCheckIcon,
 } from 'lucide-react'
 
 export const agents = {
-  eyebrow: { icon: BotIcon, lead: 'Built For', emphasis: 'Coding Agents' },
-  title: 'Your Agent Already Knows The Rules',
+  eyebrow: { icon: HandshakeIcon, lead: 'Built For', emphasis: 'Local Business' },
+  title: 'Move Faster with Expert Guidance',
   description:
-    'Claude Code, Codex and Cursor read the same conventions, so a page they add is prerendered, complete and tested like the rest.',
+    "Most agencies sell you a website and disappear. We stay — helping you automate operations, reduce manual work, and grow revenue.",
   points: [
     {
       icon: BookOpenCheckIcon,
-      title: 'One Rulebook',
+      title: 'Process Automation Audit',
       description:
-        '`CLAUDE.md` holds every convention, from content files to motion, and `AGENTS.md` points every other agent to it.',
+        'We review your current setup and identify the highest-impact automations first.',
     },
     {
-      icon: ShieldCheckIcon,
-      title: 'Checks That Catch Drift',
+      icon: BotIcon,
+      title: 'Tool Selection & Integration',
       description:
-        'Lint and format run on every commit and the full suite on every push, so a slip fails fast.',
+        'We pick the right tools and connect them so your systems work together.',
     },
     {
-      icon: GitPullRequestArrowIcon,
-      title: 'The Same Gate In CI',
+      icon: HandshakeIcon,
+      title: 'Team Training & Documentation',
       description:
-        'Every pull request runs the full suite before it can merge, whoever or whatever wrote it.',
+        'Hands-on training and clear documentation so your team can run with confidence.',
     },
   ] satisfies { icon: LucideIcon; title: string; description: string }[],
 }

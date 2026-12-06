@@ -1,18 +1,18 @@
-import { AppWindowIcon, EyeOffIcon, FileCheckIcon, GaugeIcon, type LucideIcon } from 'lucide-react'
+import { GlobeIcon, CalendarClockIcon, BotIcon, StarIcon, type LucideIcon } from 'lucide-react'
 
 import { siteConfig } from '@/config/site'
 
 export const cta = {
-  eyebrow: { lead: 'Open Source,', emphasis: 'MIT Licensed' },
-  title: 'Build Your Landing Page',
+  eyebrow: { lead: 'Hands-On', emphasis: 'Consulting' },
+  title: 'Ready to Automate?',
   description:
-    'Start from this page, make the design and copy yours, then run the checks before you deploy.',
-  primaryAction: { label: 'Get The Starter', href: siteConfig.links.repository },
-  secondaryAction: { label: 'Use This Template', href: siteConfig.links.template },
+    "Book a free consultation. We'll audit your current setup and show you exactly what to automate first.",
+  primaryAction: { label: 'Request Consultation', href: 'mailto:hello@kaosnet.org' },
+  secondaryAction: { label: 'See Services', href: '#features' },
   cards: [
-    { icon: FileCheckIcon, title: 'sitemap.xml', detail: 'Every route, with real dates' },
-    { icon: GaugeIcon, title: 'Lighthouse', detail: 'Budgets checked in CI' },
-    { icon: AppWindowIcon, title: 'Playwright', detail: 'The built site, tested in CI' },
-    { icon: EyeOffIcon, title: 'Preview Deploy', detail: 'noindex, still crawlable' },
+    { icon: GlobeIcon, title: 'Websites', detail: 'Modern, fast, built for local SEO' },
+    { icon: CalendarClockIcon, title: 'Booking', detail: 'Scheduling, reminders, payments' },
+    { icon: BotIcon, title: 'AI Chatbot', detail: '24/7 support trained on your business' },
+    { icon: StarIcon, title: 'Reviews', detail: 'Automated requests and monitoring' },
   ] satisfies { icon: LucideIcon; title: string; detail: string }[],
 }

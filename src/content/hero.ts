@@ -1,33 +1,27 @@
 import { siteConfig } from '@/config/site'
 
 export const hero = {
-  eyebrow: { lead: 'Free And', emphasis: 'Open Source' },
-  title: 'The free Next.js landing page template with shadcn/ui, SEO and tests built in.',
-  titleEmphasis: 'shadcn/ui, SEO and tests built in.',
+  eyebrow: { lead: 'AI & IT Systems for', emphasis: 'Local Business' },
+  title: 'Kaos Digital — AI & IT Systems for Local Business',
+  titleEmphasis: 'AI & IT Systems for Local Business',
   description:
-    'A landing page template on Next.js 16, shadcn/ui and Base UI, and this page is exactly what you clone. Edit the copy, apply a preset and deploy with metadata, a sitemap and preview noindex already tested.',
-  command: `git clone ${siteConfig.links.repository}`,
-  commandHighlight: siteConfig.links.repository.split('/').pop(),
-  action: { label: 'Use This Template', href: siteConfig.links.template },
+    'Everything local businesses need to run online — websites, booking, AI chat, and reviews. All automated, all in one place.',
+  command: 'hello@kaosnet.org',
+  commandHighlight: 'hello@kaosnet.org',
+  action: { label: 'Request Consultation', href: '#contact' },
 }
 
 export const stack = {
-  caption: 'Built on the stack you already use',
+  caption: 'Built for local businesses',
   items: [
-    'Next.js',
-    'React',
-    'TypeScript',
-    'Tailwind CSS',
-    'shadcn/ui',
-    'Base UI',
-    'Vercel',
-    'Vitest',
-    'Playwright',
-    'Lighthouse',
-    'pnpm',
-    'Node.js',
-    'Oxc',
-    'Lefthook',
-    'Lucide',
+    'Websites',
+    'Booking',
+    'AI Chatbot',
+    'Reviews',
+    'Local SEO',
+    'Automation',
+    'Hosting',
+    'SSL',
+    'Integrations',
   ],
 } as const

@@ -5,15 +5,15 @@ import appStarterDark from '@/content/images/app-starter-dark.webp'
 import appStarterLight from '@/content/images/app-starter-light.webp'
 
 export const appStarter = {
-  eyebrow: { icon: AppWindowIcon, lead: 'Also From 7Ovr,', emphasis: 'The Vite Starter' },
-  title: 'Building The App Behind Your Landing Page?',
+  eyebrow: { icon: AppWindowIcon, lead: 'Kaos Digital', emphasis: 'Systems' },
+  title: 'Everything Your Business Needs, Connected',
   description:
-    'Give it a modern frontend from the 7Ovr Vite Starter: a free React starter on the same shadcn/ui and Base UI stack, with TanStack Router, Query, Form and Table and strict TypeScript already wired.',
+    'From your website to booking, chat, and reviews — Kaos Digital brings your systems together so you can focus on running your business.',
   highlights: [
-    'One preset styles the app and its landing page alike',
-    'Routing, data, forms and tables wired and tested',
-    'Free, MIT licensed and ready for any backend',
+    'Modern websites built for local SEO',
+    'Automated booking, chat, and reviews',
+    'Hands-on support from setup to scale',
   ],
-  action: { label: 'Explore The Vite Starter', href: siteConfig.links.appStarter },
+  action: { label: 'Request Consultation', href: '#contact' },
   images: { light: appStarterLight, dark: appStarterDark },
 }

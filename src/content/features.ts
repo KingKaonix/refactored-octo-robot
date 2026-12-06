@@ -1,10 +1,9 @@
 import {
-  GitCommitHorizontalIcon,
-  ImageIcon,
-  LayersIcon,
-  LinkIcon,
+  GlobeIcon,
+  CalendarClockIcon,
+  BotIcon,
+  StarIcon,
   type LucideIcon,
-  MoonStarIcon,
 } from 'lucide-react'
 
 import { siteConfig } from '@/config/site'
@@ -25,69 +24,56 @@ type FeatureItem = {
 }
 
 export const features = {
-  eyebrow: { icon: LayersIcon, lead: 'Everything', emphasis: 'Already Wired' },
-  title: 'Everything The Template Ships, Wired And Tested',
+  eyebrow: { icon: GlobeIcon, lead: 'Everything', emphasis: 'You Need' },
+  title: 'Four Automated Products',
   description:
-    'Start with prerendered pages, editable content, and checks that run against the production build.',
+    'Everything local businesses need to run online — websites, booking, AI chat, and reviews. All automated, all in one place.',
   items: [
     {
       visual: 'prerender',
-      title: 'Static And Fast By Default',
+      title: 'Websites',
       description:
-        'The site prerenders to HTML at build time. CI checks the homepage against Lighthouse performance and accessibility budgets.',
+        'Modern, fast websites built for local SEO. Includes hosting, SSL, and easy content updates.',
     },
     {
       visual: 'metadata',
-      title: 'Tested Search Metadata',
+      title: 'Booking System',
       description:
-        'The template generates titles, canonical URLs, social cards and a sitemap. Playwright checks production metadata and preview noindex directives.',
+        'Online scheduling with calendar sync, automated reminders, and payment integration.',
     },
     {
       visual: 'quality',
-      title: 'Tested On Every Push',
+      title: 'AI Chatbot',
       description:
-        'Vitest, Playwright and Lighthouse run in CI beside lint, format and type checks, so what works today keeps working.',
-      link: { label: 'View CI Checks', href: siteConfig.links.ci },
+        '24/7 customer support trained on your business. Answers questions, captures leads, books appointments.',
     },
     {
       visual: 'no-javascript',
-      title: 'Accessible By Default',
+      title: 'Review Management',
       description:
-        'One h1 per page, a skip link, visible focus and reduced motion, and every section stays readable with JavaScript off.',
-    },
-    {
-      visual: 'content',
-      title: 'Every Word In One Place',
-      description:
-        'All the copy lives in typed files under `src/content/`, one per section, so a new headline never means touching a component.',
-    },
-    {
-      visual: 'presets',
-      title: 'One Preset Restyles It All',
-      description:
-        'Colors, radius and fonts come from shadcn theme tokens, so `shadcn apply` restyles every section, in light and dark.',
+        'Automated review requests, response drafting, and reputation monitoring across platforms.',
     },
   ] satisfies FeatureItem[] as FeatureItem[],
   extras: [
     {
-      icon: ImageIcon,
-      title: 'Share Cards For Every Page',
-      description: "Open Graph images drawn at build time in your theme's colors.",
+      icon: CalendarClockIcon,
+      title: 'Process automation audit',
+      description: 'We review your current setup and show you exactly what to automate first.',
     },
     {
-      icon: MoonStarIcon,
-      title: 'Dark Mode Without A Flash',
-      description: 'Light, dark and system themes, set before the first paint.',
+      icon: BotIcon,
+      title: 'Tool selection & integration',
+      description: 'Pick the right tools and connect them so your systems work together.',
     },
     {
-      icon: GitCommitHorizontalIcon,
-      title: 'Guarded Commits',
-      description: 'Git hooks format and lint staged files on every commit.',
+      icon: StarIcon,
+      title: 'Team training & documentation',
+      description: 'Hands-on guidance so your team can run and scale with confidence.',
     },
     {
-      icon: LinkIcon,
-      title: 'Clone-Safe URLs',
-      description: 'A fresh deploy points its canonicals at its own domain.',
+      icon: GlobeIcon,
+      title: 'Ongoing optimization',
+      description: 'We stay — helping you automate operations, reduce manual work, and grow revenue.',
     },
   ] satisfies { icon: LucideIcon; title: string; description: string }[],
 }

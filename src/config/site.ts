@@ -1,49 +1,39 @@
-const repository = 'https://github.com/7ovr/shadcn-next-starter'
-
-// Tags links to the rest of 7Ovr, so their analytics credit the visit to this site.
-function referral(url: string): string {
-  const tagged = new URL(url)
-  tagged.searchParams.set('utm_source', 'landing')
-  tagged.searchParams.set('utm_medium', 'referral')
-  return tagged.toString()
-}
+const repository = 'https://github.com/KingKaonix/refactored-octo-robot'
 
 export const siteConfig = {
-  name: '7Ovr Landing Starter',
-  title: 'Free Next.js Landing Page Template With shadcn/ui',
+  name: 'Kaos Digital',
+  title: 'Kaos Digital | AI & IT Systems for Local Business',
   description:
-    'Clone a free Next.js landing page template with shadcn/ui. Customize the design and deploy with a sitemap, tested canonical URLs, and preview indexing checks.',
+    'AI & IT systems for local business. Websites, booking, AI chat, and review management — all automated, all in one place.',
   // The share image's line under the headline.
-  tagline: 'Static pages, customizable themes and tested metadata.',
+  tagline: 'AI & IT Systems for Local Business',
   keywords: [
-    '7Ovr',
-    'Next.js landing page template',
-    'Next.js landing page starter',
-    'shadcn/ui landing page',
-    'shadcn/ui template',
-    'Next.js template',
-    'landing page template',
-    'Base UI',
-    'Tailwind CSS',
+    'Kaos Digital',
+    'local business websites',
+    'booking system',
+    'AI chatbot',
+    'review management',
+    'business automation',
+    'local SEO',
   ],
   // Bump when the page copy changes; the sitemap reports it as lastmod.
-  lastUpdated: '2026-11-20',
-  author: { name: '7Ovr', url: 'https://7ovr.com' },
-  xHandle: '@7ovrui',
+  lastUpdated: '2026-12-06',
+  author: { name: 'Kaos Digital', url: 'https://kaosnet.org' },
+  xHandle: '',
   links: {
     repository,
     template: `${repository}/generate`,
     issues: `${repository}/issues`,
-    github: 'https://github.com/7ovr',
-    x: 'https://x.com/7ovrui',
-    email: 'mailto:hello@7ovr.com',
-    home: referral('https://7ovr.com'),
-    appStarter: referral('https://starter.7ovr.com'),
-    blocks: referral('https://7ovr.com/blocks'),
-    templates: referral('https://7ovr.com/templates'),
-    pro: referral('https://7ovr.com/blocks?tier=pro'),
-    docs: referral('https://7ovr.com/docs'),
-    changelog: referral('https://7ovr.com/changelog'),
+    github: 'https://github.com/KingKaonix',
+    x: '',
+    email: 'mailto:hello@kaosnet.org',
+    home: 'https://kaosnet.org',
+    appStarter: 'https://kaosnet.org',
+    blocks: 'https://kaosnet.org/#services',
+    templates: 'https://kaosnet.org',
+    pro: 'https://kaosnet.org/#contact',
+    docs: 'https://kaosnet.org',
+    changelog: 'https://kaosnet.org',
     presets: 'https://ui.shadcn.com/create',
     quickStart: `${repository}#quick-start`,
     ci: `${repository}/actions/workflows/ci.yml`,
