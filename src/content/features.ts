@@ -43,9 +43,9 @@ export const features = {
     },
     {
       visual: 'quality',
-      title: 'AI Chatbot',
+      title: 'AI Integration',
       description:
-        '24/7 customer support trained on your business. Answers questions, captures leads, books appointments.',
+        'Smart AI tools connected to your business. Automate workflows, capture leads, and streamline operations.',
     },
     {
       visual: 'no-javascript',

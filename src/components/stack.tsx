@@ -19,7 +19,7 @@ type Mark = LucideIcon
 const MARKS: Record<(typeof stack.items)[number], Mark> = {
   Websites: GlobeIcon,
   Booking: CalendarClockIcon,
-  'AI Chatbot': BotIcon,
+  'AI Integration': BotIcon,
   Reviews: StarIcon,
   'Local SEO': SearchIcon,
   Automation: WorkflowIcon,

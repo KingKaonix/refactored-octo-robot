@@ -12,7 +12,7 @@ export const cta = {
   cards: [
     { icon: GlobeIcon, title: 'Websites', detail: 'Modern, fast, built for local SEO' },
     { icon: CalendarClockIcon, title: 'Booking', detail: 'Scheduling, reminders, payments' },
-    { icon: BotIcon, title: 'AI Chatbot', detail: '24/7 support trained on your business' },
+    { icon: BotIcon, title: 'AI Integration', detail: 'Smart AI tools connected to your business' },
     { icon: StarIcon, title: 'Reviews', detail: 'Automated requests and monitoring' },
   ] satisfies { icon: LucideIcon; title: string; detail: string }[],
 }

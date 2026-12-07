@@ -16,7 +16,7 @@ export const stack = {
   items: [
     'Websites',
     'Booking',
-    'AI Chatbot',
+    'AI Integration',
     'Reviews',
     'Local SEO',
     'Automation',
