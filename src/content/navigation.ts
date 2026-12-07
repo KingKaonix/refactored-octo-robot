@@ -9,6 +9,7 @@ export const headerAction = { label: 'Request Consultation', href: '#contact' }
 export const headerNav: NavLink[] = [
   { label: 'Services', href: '/#features' },
   { label: 'About', href: '/#how-it-works' },
+  { label: 'Rankings', href: '/rankings' },
   { label: 'FAQ', href: '/#faq' },
 ]
 

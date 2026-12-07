@@ -1,0 +1,113 @@
+import { NextResponse } from 'next/server'
+
+type Place = {
+  position?: number
+  title?: string
+  rating?: number
+  reviews?: number
+  type?: string
+  address?: string
+  phone?: string
+  website?: string
+  place_id?: string
+}
+
+const CITIES: Record<string, string> = {
+  price: 'Price, Utah',
+  helper: 'Helper, Utah',
+  wellington: 'Wellington, Utah',
+  'east-carbon': 'East Carbon, Utah',
+  scofield: 'Scofield, Utah',
+  'carbon-county': 'Carbon County, Utah',
+}
+
+function scorePlace(p: Place) {
+  let score = 0
+  if (p.website) score += 25
+  if ((p.reviews ?? 0) >= 1) score += 10
+  if ((p.reviews ?? 0) >= 10) score += 10
+  if ((p.reviews ?? 0) >= 25) score += 10
+  if ((p.rating ?? 0) >= 4) score += 15
+  if ((p.rating ?? 0) >= 4.5) score += 10
+  if (p.phone) score += 10
+  if (p.address) score += 10
+  return Math.min(100, score)
+}
+
+function gaps(p: Place) {
+  const g: string[] = []
+  if (!p.website) g.push('No website found on listing')
+  if ((p.reviews ?? 0) < 10) g.push('Low review count (under 10)')
+  if ((p.rating ?? 0) < 4.2) g.push('Rating below 4.2')
+  if (!p.phone) g.push('Missing phone number on listing')
+  if ((p.reviews ?? 0) === 0) g.push('No reviews')
+  if (g.length === 0) g.push('Strong baseline — focus on ranking/content and more reviews')
+  return g
+}
+
+async function serp(params: Record<string, string>) {
+  const key = process.env.SERPAPI_KEY
+  if (!key) throw new Error('Missing SERPAPI_KEY')
+  const url = new URL('https://serpapi.com/search.json')
+  url.searchParams.set('api_key', key)
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
+  const res = await fetch(url.toString(), { cache: 'no-store' })
+  if (!res.ok) throw new Error(`SerpApi error ${res.status}`)
+  return res.json()
+}
+
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url)
+  const business = (searchParams.get('business') || '').trim()
+  const category = (searchParams.get('category') || '').trim()
+  const cityKey = (searchParams.get('city') || 'price').trim().toLowerCase()
+  const city = CITIES[cityKey] || 'Price, Utah'
+
+  if (!category) {
+    return NextResponse.json({ error: 'category is required' }, { status: 400 })
+  }
+
+  try {
+    const q = `${category} in ${city}`
+    const data = await serp({ engine: 'google_maps', q, type: 'search', hl: 'en', gl: 'us' })
+    const results: Place[] = (data.local_results || []).slice(0, 20).map((r: any, i: number) => ({
+      position: r.position ?? i + 1,
+      title: r.title,
+      rating: r.rating,
+      reviews: r.reviews,
+      type: r.type,
+      address: r.address,
+      phone: r.phone,
+      website: r.website,
+      place_id: r.place_id,
+    }))
+
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    const bnorm = norm(business)
+    let found: (Place & { score: number; gaps: string[] }) | null = null
+    let foundIndex = -1
+    if (bnorm) {
+      foundIndex = results.findIndex((r) => {
+        const t = norm(r.title || '')
+        return t.includes(bnorm) || bnorm.includes(t)
+      })
+      if (foundIndex >= 0) {
+        const p = results[foundIndex]
+        found = { ...p, score: scorePlace(p), gaps: gaps(p) }
+      }
+    }
+
+    const competitors = results.slice(0, 8).map((p) => ({ ...p, score: scorePlace(p) }))
+
+    return NextResponse.json({
+      query: { business, category, city },
+      totalFound: results.length,
+      business: found,
+      businessRank: foundIndex >= 0 ? foundIndex + 1 : null,
+      competitors,
+      note: foundIndex < 0 && business ? 'Business not found in top local results for this search. That usually means low visibility for this term.' : null,
+    })
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message || 'lookup failed' }, { status: 500 })
+  }
+}
