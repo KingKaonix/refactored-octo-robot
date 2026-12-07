@@ -1,40 +1,31 @@
 import {
-  BaseUiIcon,
-  type BrandMark,
-  LefthookIcon,
-  LighthouseIcon,
-  LucideLogoIcon,
-  NextjsIcon,
-  NodejsIcon,
-  OxcIcon,
-  PlaywrightIcon,
-  PnpmIcon,
-  ReactIcon,
-  ShadcnIcon,
-  TailwindIcon,
-  TypeScriptIcon,
-  VercelIcon,
-  VitestIcon,
-} from '@/components/icons'
+  BotIcon,
+  CalendarClockIcon,
+  GlobeIcon,
+  PlugIcon,
+  SearchIcon,
+  ServerIcon,
+  ShieldCheckIcon,
+  StarIcon,
+  WorkflowIcon,
+  type LucideIcon,
+} from 'lucide-react'
+
 import { stack } from '@/content/hero'
 import { cn } from '@/lib/utils'
 
-const MARKS: Record<(typeof stack.items)[number], BrandMark> = {
-  'Next.js': NextjsIcon,
-  React: ReactIcon,
-  TypeScript: TypeScriptIcon,
-  'Tailwind CSS': TailwindIcon,
-  'shadcn/ui': ShadcnIcon,
-  'Base UI': BaseUiIcon,
-  Vercel: VercelIcon,
-  Vitest: VitestIcon,
-  Playwright: PlaywrightIcon,
-  Lighthouse: LighthouseIcon,
-  pnpm: PnpmIcon,
-  'Node.js': NodejsIcon,
-  Oxc: OxcIcon,
-  Lefthook: LefthookIcon,
-  Lucide: LucideLogoIcon,
+type Mark = LucideIcon
+
+const MARKS: Record<(typeof stack.items)[number], Mark> = {
+  Websites: GlobeIcon,
+  Booking: CalendarClockIcon,
+  'AI Chatbot': BotIcon,
+  Reviews: StarIcon,
+  'Local SEO': SearchIcon,
+  Automation: WorkflowIcon,
+  Hosting: ServerIcon,
+  SSL: ShieldCheckIcon,
+  Integrations: PlugIcon,
 }
 
 // The marquee scrolls two identical lists; the copy is hidden from screen readers and from reduced motion.
