@@ -1,6 +1,5 @@
 import { GlobeIcon, CalendarClockIcon, BotIcon, StarIcon, type LucideIcon } from 'lucide-react'
 
-import { siteConfig } from '@/config/site'
 
 export const cta = {
   eyebrow: { lead: 'Hands-On', emphasis: 'Consulting' },

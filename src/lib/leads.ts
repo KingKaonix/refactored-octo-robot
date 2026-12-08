@@ -1,0 +1,229 @@
+import { db } from './db';
+import { randomUUID } from 'node:crypto';
+
+export type LeadStatus = 
+  | 'NEW'
+  | 'ENRICHING'
+  | 'ENRICHED'
+  | 'AUDIT_GENERATING'
+  | 'AUDIT_READY'
+  | 'REPORT_DELIVERED'
+  | 'NURTURING'
+  | 'BOOKED'
+  | 'LOST'
+  | 'CLIENT'
+  | 'OPTED_OUT'
+  | 'EMAIL_INVALID';
+
+export type Lead = {
+  id: string;
+  email: string;
+  phone: string | null;
+  businessName: string;
+  website: string | null;
+  name: string;
+  formFields: Record<string, unknown>;
+  enrichmentData: Record<string, unknown> | null;
+  status: LeadStatus;
+  source: string;
+  county: string;
+  tenantId: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EnrichmentEvent = {
+  id: string;
+  leadId: string;
+  type: string;
+  data: Record<string, unknown> | null;
+  success: boolean;
+  error: string | null;
+  createdAt: string;
+};
+
+export type CreateLeadInput = {
+  email: string;
+  phone?: string;
+  businessName: string;
+  website?: string;
+  name: string;
+  county: string;
+  source?: string;
+  tenantId?: string;
+};
+
+const INSERT_LEAD = db.prepare(`
+INSERT INTO leads (id, email, phone, business_name, website, name, form_fields, status, source, county, tenant_id, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+`);
+
+const FIND_LEAD_BY_ID = db.prepare('SELECT * FROM leads WHERE id = ?');
+const FIND_LEAD_BY_EMAIL_BUSINESS = db.prepare(`
+SELECT * FROM leads 
+WHERE email = ? AND business_name = ? 
+AND datetime(created_at) > datetime('now', '-30 days')
+ORDER BY created_at DESC LIMIT 1
+`);
+
+const UPDATE_LEAD_STATUS = db.prepare(`
+UPDATE leads SET status = ?, updated_at = datetime('now'), enrichment_data = COALESCE(enrichment_data, '{}') WHERE id = ?
+`);
+
+const UPDATE_ENRICHMENT_DATA = db.prepare(`
+UPDATE leads SET enrichment_data = ?, updated_at = datetime('now') WHERE id = ?
+`);
+
+const INSERT_ENRICHMENT_EVENT = db.prepare(`
+INSERT INTO enrichment_events (id, lead_id, type, data, success, error, created_at)
+VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+`);
+
+const GET_ENRICHMENT_EVENTS = db.prepare('SELECT * FROM enrichment_events WHERE lead_id = ? ORDER BY created_at');
+
+const COUNT_LEADS_TODAY = db.prepare<[], { count: number }>(`
+SELECT COUNT(*) as count FROM leads WHERE date(created_at) = date('now')
+`);
+
+const COUNT_LEADS_BY_STATUS = db.prepare<[], { status: string; count: number }>(`
+SELECT status, COUNT(*) as count FROM leads GROUP BY status
+`);
+
+function rowToLead(row: unknown): Lead {
+  const r = row as Record<string, unknown>;
+  return {
+    id: r.id as string,
+    email: r.email as string,
+    phone: r.phone as string | null,
+    businessName: r.business_name as string,
+    website: r.website as string | null,
+    name: r.name as string,
+    formFields: JSON.parse(r.form_fields as string),
+    enrichmentData: r.enrichment_data ? JSON.parse(r.enrichment_data as string) : null,
+    status: r.status as LeadStatus,
+    source: r.source as string,
+    county: r.county as string,
+    tenantId: r.tenant_id as string | null,
+    createdAt: r.created_at as string,
+    updatedAt: r.updated_at as string,
+  };
+}
+
+function rowToEvent(row: unknown): EnrichmentEvent {
+  const r = row as Record<string, unknown>;
+  return {
+    id: r.id as string,
+    leadId: r.lead_id as string,
+    type: r.type as string,
+    data: r.data ? JSON.parse(r.data as string) : null,
+    success: r.success === 1,
+    error: r.error as string | null,
+    createdAt: r.created_at as string,
+  };
+}
+
+export function createLead(input: CreateLeadInput): Lead {
+  const id = randomUUID();
+  const formFields = {
+    email: input.email,
+    phone: input.phone,
+    businessName: input.businessName,
+    website: input.website,
+    name: input.name,
+  };
+
+  INSERT_LEAD.run(
+    id,
+    input.email,
+    input.phone ?? null,
+    input.businessName,
+    input.website ?? null,
+    input.name,
+    JSON.stringify(formFields),
+    'NEW',
+    input.source ?? 'rankings-widget',
+    input.county,
+    input.tenantId ?? null
+  );
+
+  return {
+    id,
+    email: input.email,
+    phone: input.phone ?? null,
+    businessName: input.businessName,
+    website: input.website ?? null,
+    name: input.name,
+    formFields,
+    enrichmentData: null,
+    status: 'NEW',
+    source: input.source ?? 'rankings-widget',
+    county: input.county,
+    tenantId: input.tenantId ?? null,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function findLeadById(id: string): Lead | null {
+  const row = FIND_LEAD_BY_ID.get(id);
+  return row ? rowToLead(row) : null;
+}
+
+export function findDuplicateLead(email: string, businessName: string): Lead | null {
+  const row = FIND_LEAD_BY_EMAIL_BUSINESS.get(email, businessName);
+  return row ? rowToLead(row) : null;
+}
+
+export function updateLeadStatus(id: string, status: LeadStatus): void {
+  UPDATE_LEAD_STATUS.run(status, id);
+}
+
+export function updateEnrichmentData(id: string, data: Record<string, unknown>): void {
+  UPDATE_ENRICHMENT_DATA.run(JSON.stringify(data), id);
+}
+
+export function addEnrichmentEvent(
+  leadId: string,
+  type: string,
+  data: Record<string, unknown> | null,
+  success: boolean,
+  error?: string
+): void {
+  INSERT_ENRICHMENT_EVENT.run(randomUUID(), leadId, type, data ? JSON.stringify(data) : null, success ? 1 : 0, error ?? null);
+}
+
+export function getEnrichmentEvents(leadId: string): EnrichmentEvent[] {
+  const rows = GET_ENRICHMENT_EVENTS.all(leadId);
+  return rows.map(rowToEvent);
+}
+
+export function getLeadWithEvents(id: string): { lead: Lead | null; events: EnrichmentEvent[] } {
+  const lead = findLeadById(id);
+  if (!lead) return { lead: null, events: [] };
+  return { lead, events: getEnrichmentEvents(id) };
+}
+
+export function getLeadsCountToday(): number {
+  return COUNT_LEADS_TODAY.get()?.count ?? 0;
+}
+
+
+export function findAllLeads(): Lead[] {
+  const rows = db.prepare('SELECT * FROM leads ORDER BY created_at DESC').all();
+  return rows.map(rowToLead);
+}
+
+export function findLeadsNeedingNurture(): Lead[] {
+  const rows = db.prepare(`
+    SELECT * FROM leads 
+    WHERE status IN ('NURTURING', 'REPORT_DELIVERED')
+    OR (enrichment_data IS NOT NULL AND enrichment_data LIKE '%nurtureJobs%')
+    ORDER BY created_at DESC
+  `).all();
+  return rows.map(rowToLead);
+}
+
+export function getLeadsByStatus(): Record<string, number> {
+  const rows = COUNT_LEADS_BY_STATUS.all() as Array<{ status: string; count: number }>;
+  return Object.fromEntries(rows.map(r => [r.status, r.count]));
+}

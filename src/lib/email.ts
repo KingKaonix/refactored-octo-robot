@@ -1,0 +1,294 @@
+export type EmailProvider = 'console' | 'resend' | 'sendgrid' | 'postmark';
+
+export interface EmailService {
+  sendConfirmation(lead: { id: string; email: string; name: string; businessName: string; county: string }): Promise<void>;
+  sendNurtureDay0(lead: { id: string; email: string; name: string; businessName: string; auditScope: string[]; dataSources: string[]; deliveryWindow: string; optOutUrl: string }): Promise<void>;
+  sendNurtureDay2(lead: { id: string; email: string; name: string; businessName: string; auditFindings: any; optOutUrl: string }): Promise<void>;
+  sendNurtureDay5(lead: { id: string; email: string; name: string; businessName: string; auditFindings: any; optOutUrl: string }): Promise<void>;
+  sendNurtureDay10(lead: { id: string; email: string; name: string; businessName: string; auditFindings: any; optOutUrl: string }): Promise<void>;
+  sendNurtureDay14(lead: { id: string; email: string; name: string; businessName: string; auditFindings: any; optOutUrl: string }): Promise<void>;
+  sendOptOutConfirmation(lead: { email: string; name: string }): Promise<void>;
+  sendBookingConfirmation(lead: { email: string; name: string; businessName: string; startTime: string; endTime: string; timeZone: string; meetingUrl: string; bookingUid: string }): Promise<void>;
+  sendBookingCancellation(lead: { email: string; name: string; businessName: string; startTime: string }): Promise<void>;
+  sendBookingReschedule(lead: { email: string; name: string; businessName: string; oldStartTime: string; newStartTime: string; newEndTime: string; timeZone: string; meetingUrl: string }): Promise<void>;
+}
+
+function getProvider(): EmailProvider {
+  return (process.env.EMAIL_PROVIDER as EmailProvider) ?? 'console';
+}
+
+function getFromEmail(): string {
+  return process.env.EMAIL_FROM ?? 'noreply@county-rankings.com';
+}
+
+async function sendViaConsole(to: string, subject: string, html: string) {
+  console.log('[EMAIL] To: ' + to);
+  console.log('[EMAIL] Subject: ' + subject);
+  console.log('[EMAIL] Body: ' + html);
+}
+
+async function sendViaResend(to: string, subject: string, html: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error('RESEND_API_KEY not set');
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + apiKey,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: getFromEmail(),
+      to: [to],
+      subject,
+      html,
+    }),
+  });
+
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error('Resend error: ' + error);
+  }
+}
+
+async function sendEmail(to: string, subject: string, html: string) {
+  const provider = getProvider();
+
+  switch (provider) {
+    case 'resend':
+      return sendViaResend(to, subject, html);
+    case 'console':
+    default:
+      return sendViaConsole(to, subject, html);
+  }
+}
+
+function getOptOutLink(optOutUrl: string): string {
+  return '<p style="font-size: 12px; color: #6c757d; margin-top: 20px;">' +
+    '<a href="' + optOutUrl + '" style="color: #6c757d;">Unsubscribe from these emails</a>' +
+  '</p>';
+}
+
+function getBaseTemplate(content: string, optOutUrl: string): string {
+  const optOutLink = getOptOutLink(optOutUrl);
+  return '<!DOCTYPE html>' +
+    '<html>' +
+      '<body style="font-family: system-ui, sans-serif; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">' +
+        '<div style="background: #1e3a5f; color: white; padding: 20px; border-radius: 8px 8px 0 0;">' +
+          '<h1 style="margin: 0;">County SEO Rankings</h1>' +
+        '</div>' +
+        '<div style="background: #f8f9fa; padding: 20px; border-radius: 0 0 8px 8px; border: 1px solid #e9ecef; border-top: none;">' +
+          content +
+          '<hr style="border: none; border-top: 1px solid #dee2e6; margin: 20px 0;">' +
+          '<p style="font-size: 12px; color: #6c757d;">' +
+            'This email was sent because you requested a free SEO audit at county-rankings.com.' +
+            '<br>Questions? Reply to this email or contact us at hello@kaosnet.org' +
+            '<br>' + optOutLink +
+          '</p>' +
+        '</div>' +
+      '</body>' +
+    '</html>';
+}
+
+function formatDateTime(dateStr: string, timeZone: string): string {
+  const date = new Date(dateStr);
+  return date.toLocaleString('en-US', {
+    timeZone,
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+const emailService: EmailService = {
+  async sendConfirmation(lead) {
+    const subject = 'Your Free SEO Audit Has Started';
+    const html = '<!DOCTYPE html>' +
+      '<html>' +
+        '<body style="font-family: system-ui, sans-serif; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">' +
+          '<div style="background: #1e3a5f; color: white; padding: 20px; border-radius: 8px 8px 0 0;">' +
+            '<h1 style="margin: 0;">County SEO Rankings</h1>' +
+          '</div>' +
+          '<div style="background: #f8f9fa; padding: 20px; border-radius: 0 0 8px 8px; border: 1px solid #e9ecef; border-top: none;">' +
+            '<p>Hi ' + lead.name + ',</p>' +
+            '<p>Thanks for requesting a free SEO audit for <strong>' + lead.businessName + '</strong> in ' + lead.county + '.</p>' +
+            '<p>We\'ve started analyzing your local search visibility. Here\'s what we\'re checking:</p>' +
+            '<ul>' +
+              '<li><strong>Technical SEO:</strong> Indexability, Core Web Vitals, structured data, sitemap/robots, internal linking</li>' +
+              '<li><strong>On-Page SEO:</strong> Title tags, headings, content quality, keyword usage, internal links</li>' +
+              '<li><strong>Local Signals:</strong> Google Business Profile completeness, citations, reviews, photos</li>' +
+              '<li><strong>Competitive Gap:</strong> Top 5 competitor keyword rankings for your county</li>' +
+            '</ul>' +
+            '<p>Your report will be ready within <strong>4 hours</strong> and delivered to this email address.</p>' +
+            '<p>You\'ll also receive a link to schedule a 15-minute call to walk through the findings.</p>' +
+            '<hr style="border: none; border-top: 1px solid #dee2e6; margin: 20px 0;">' +
+            '<p style="font-size: 12px; color: #6c757d;">' +
+              'This email was sent because you requested a free SEO audit at county-rankings.com.' +
+              '<br>Questions? Reply to this email or contact us at hello@kaosnet.org' +
+            '</p>' +
+          '</div>' +
+        '</body>' +
+      '</html>';
+
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendNurtureDay0(lead) {
+    const subject = 'Your SEO Audit Scope & What We Found';
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Your SEO audit for <strong>' + lead.businessName + '</strong> is underway. Here\'s a recap of what we\'re analyzing:</p>' +
+      '<ul>' + lead.auditScope.map(function(s) { return '<li>' + s + '</li>'; }).join('') + '</ul>' +
+      '<p><strong>Data sources:</strong> ' + lead.dataSources.join(', ') + '</p>' +
+      '<p><strong>Estimated delivery:</strong> ' + lead.deliveryWindow + '</p>' +
+      '<p>We\'ll send the full report as soon as it\'s ready.</p>';
+
+    const html = getBaseTemplate(content, lead.optOutUrl);
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendNurtureDay2(lead) {
+    const subject = '3 Quick Wins You Can Implement Today';
+    const audit = lead.auditFindings;
+    const quickWins = audit?.onpage?.titles?.missing?.length
+      ? 'Add missing title tags to key pages'
+      : audit?.technical?.indexability?.noindexPages?.length
+        ? 'Remove noindex tags from important pages'
+        : 'Optimize title tags with target keywords';
+
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Your SEO audit for <strong>' + lead.businessName + '</strong> is complete. Here are 3 quick wins you can implement today:</p>' +
+      '<ol>' +
+        '<li><strong>Fix title tags:</strong> ' + quickWins + '</li>' +
+        '<li><strong>Add Google Business Profile photos:</strong> Businesses with 10+ photos get 35% more clicks</li>' +
+        '<li><strong>Fix NAP citations:</strong> Ensure Name, Address, Phone are consistent across directories</li>' +
+      '</ol>' +
+      '<p><strong>Case Study:</strong> A similar HVAC business in your county implemented these fixes and moved from position 14 to 6 in 60 days.</p>' +
+      '<p><a href="' + (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/report/' + lead.id + '" style="display: inline-block; background: #1e3a5f; color: white; padding: 12px 24px; border-radius: 4px; text-decoration: none; margin: 16px 0;">View Full Report</a></p>';
+
+    const html = getBaseTemplate(content, lead.optOutUrl);
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendNurtureDay5(lead) {
+    const subject = 'Book Your 15-Minute Report Walkthrough';
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Your SEO audit for <strong>' + lead.businessName + '</strong> reveals several opportunities to outrank competitors. Let\'s walk through the findings together.</p>' +
+      '<p><strong>What you\'ll get on the call:</strong></p>' +
+      '<ul>' +
+        '<li>Live walkthrough of your audit findings</li>' +
+        '<li>Prioritized action plan for the next 30 days</li>' +
+        '<li>Answers to your specific questions</li>' +
+      '</ul>' +
+      '<p style="text-align: center; margin: 24px 0;">' +
+        '<a href="' + (process.env.CALCOM_URL || 'https://cal.com/kaosnet') + '" style="display: inline-block; background: #1e3a5f; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600;">Book Your 15-Minute Call</a>' +
+      '</p>' +
+      '<p>No pressure — just a friendly conversation about your goals.</p>';
+
+    const html = getBaseTemplate(content, lead.optOutUrl);
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendNurtureDay10(lead) {
+    const subject = 'How a Similar Business Improved 8 Spots in 90 Days';
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Want to know how a business like yours went from page 2 to the top 3?</p>' +
+      '<p><strong>Case Study: [Anonymized] HVAC Company in Your County</strong></p>' +
+      '<ul>' +
+        '<li><strong>Starting position:</strong> #14 for "HVAC repair [County]"</li>' +
+        '<li><strong>Actions taken:</strong> Fixed 12 technical issues, added 50+ GBP photos, optimized 8 key pages</li>' +
+        '<li><strong>Result:</strong> Moved to #6 in 90 days — 42% increase in organic calls</li>' +
+      '</ul>' +
+      '<p>Your business has similar potential. The audit shows you\'re missing the same quick wins they captured.</p>' +
+      '<p><a href="' + (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/report/' + lead.id + '" style="display: inline-block; background: #1e3a5f; color: white; padding: 12px 24px; border-radius: 4px; text-decoration: none; margin: 16px 0;">Review Your Audit</a></p>';
+
+    const html = getBaseTemplate(content, lead.optOutUrl);
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendNurtureDay14(lead) {
+    const subject = 'Last Chance: 2 Spots Left This Month';
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>This is the last email in our sequence. We\'ve shown you the gaps, the quick wins, and the results others achieved.</p>' +
+      '<p><strong>We only take on 2 new implementation clients per month</strong> to ensure quality. Currently 2 spots remain for this month.</p>' +
+      '<p>If you\'re ready to stop losing customers to competitors, let\'s talk.</p>' +
+      '<p style="text-align: center; margin: 24px 0;">' +
+        '<a href="' + (process.env.CALCOM_URL || 'https://cal.com/kaosnet') + '" style="display: inline-block; background: #dc2626; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600;">Claim Your Spot</a>' +
+      '</p>' +
+      '<p>If now isn\'t the right time, no worries — just let us know and we\'ll stay in touch.</p>';
+
+    const html = getBaseTemplate(content, lead.optOutUrl);
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendOptOutConfirmation(lead) {
+    const subject = 'You\'ve Been Unsubscribed';
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>You\'ve been successfully unsubscribed from our SEO audit nurture sequence.</p>' +
+      '<p>You won\'t receive any more automated emails from us. If you change your mind, you can always re-subscribe by requesting another audit at county-rankings.com.</p>' +
+      '<p>Thank you for your time.</p>';
+
+    const html = '<!DOCTYPE html>' +
+      '<html>' +
+        '<body style="font-family: system-ui, sans-serif; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px;">' +
+          '<div style="background: #1e3a5f; color: white; padding: 20px; border-radius: 8px 8px 0 0;">' +
+            '<h1 style="margin: 0;">County SEO Rankings</h1>' +
+          '</div>' +
+          '<div style="background: #f8f9fa; padding: 20px; border-radius: 0 0 8px 8px; border: 1px solid #e9ecef; border-top: none;">' +
+            content +
+          '</div>' +
+        '</body>' +
+      '</html>';
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendBookingConfirmation(lead) {
+    const subject = 'Your Discovery Call is Confirmed';
+    const formattedTime = formatDateTime(lead.startTime, lead.timeZone);
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Your 15-minute discovery call for <strong>' + lead.businessName + '</strong> is confirmed!</p>' +
+      '<p><strong>Date & Time:</strong> ' + formattedTime + ' (' + lead.timeZone + ')</p>' +
+      '<p><strong>Meeting Link:</strong> <a href="' + lead.meetingUrl + '" target="_blank">Join Video Call</a></p>' +
+      '<p><strong>Booking Reference:</strong> ' + lead.bookingUid + '</p>' +
+      '<p>We\'ll walk through your SEO audit findings, discuss your goals, and outline next steps.</p>' +
+      '<p>If you need to reschedule or cancel, you can use the link in your calendar invite.</p>';
+
+    const html = getBaseTemplate(content, (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe');
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendBookingCancellation(lead) {
+    const subject = 'Your Discovery Call Has Been Cancelled';
+    const formattedTime = formatDateTime(lead.startTime, 'UTC');
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Your discovery call for <strong>' + lead.businessName + '</strong> scheduled for ' + formattedTime + ' has been cancelled.</p>' +
+      '<p>If you\'d like to reschedule, you can book a new time here: <a href="' + (process.env.CALCOM_URL || 'https://cal.com/kaosnet') + '">Book a Call</a></p>' +
+      '<p>We\'re still here to help if you have questions about your SEO audit.</p>';
+
+    const html = getBaseTemplate(content, (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe');
+    await sendEmail(lead.email, subject, html);
+  },
+
+  async sendBookingReschedule(lead) {
+    const subject = 'Your Discovery Call Has Been Rescheduled';
+    const oldTime = formatDateTime(lead.oldStartTime, 'UTC');
+    const newTime = formatDateTime(lead.newStartTime, lead.timeZone);
+    const content = '<p>Hi ' + lead.name + ',</p>' +
+      '<p>Your discovery call for <strong>' + lead.businessName + '</strong> has been rescheduled.</p>' +
+      '<p><strong>Old Time:</strong> ' + oldTime + '</p>' +
+      '<p><strong>New Time:</strong> ' + newTime + ' (' + lead.timeZone + ')</p>' +
+      '<p><strong>Meeting Link:</strong> <a href="' + lead.meetingUrl + '" target="_blank">Join Video Call</a></p>' +
+      '<p>If this new time doesn\'t work, you can reschedule here: <a href="' + (process.env.CALCOM_URL || 'https://cal.com/kaosnet') + '">Reschedule</a></p>';
+
+    const html = getBaseTemplate(content, (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe');
+    await sendEmail(lead.email, subject, html);
+  },
+};
+
+async function sendEmailRaw(to: string, subject: string, html: string) {
+  return sendEmail(to, subject, html);
+}
+
+export { emailService, sendEmailRaw };

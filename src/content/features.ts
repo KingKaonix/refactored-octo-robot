@@ -6,7 +6,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import { siteConfig } from '@/config/site'
 
 export type FeatureVisual =
   | 'prerender'

@@ -69,22 +69,23 @@ export async function GET(req: Request) {
 
   try {
     const q = `${category} in ${city}`
-    const data = await serp({ engine: 'google_maps', q, type: 'search', hl: 'en', gl: 'us' })
-    const results: Place[] = (data.local_results || []).slice(0, 20).map((r: any, i: number) => ({
-      position: r.position ?? i + 1,
-      title: r.title,
-      rating: r.rating,
-      reviews: r.reviews,
-      type: r.type,
-      address: r.address,
-      phone: r.phone,
-      website: r.website,
-      place_id: r.place_id,
+    const data: Record<string, unknown> = await serp({ engine: 'google_maps', q, type: 'search', hl: 'en', gl: 'us' }) as Record<string, unknown>
+    const results: Place[] = ((data.local_results as unknown) as Array<Record<string, unknown>> || []).slice(0, 20).map((r: Record<string, unknown>, i: number): Place => ({
+      position: (r.position as number) ?? i + 1,
+      title: r.title as string,
+      rating: r.rating as number | undefined,
+      reviews: r.reviews as number | undefined,
+      type: r.type as string | undefined,
+      address: r.address as string | undefined,
+      phone: r.phone as string | undefined,
+      website: r.website as string | undefined,
+      place_id: r.place_id as string | undefined,
     }))
 
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
     const bnorm = norm(business)
     let found: (Place & { score: number; gaps: string[] }) | null = null
+    let gbpData: Place | null = null
     let foundIndex = -1
     if (bnorm) {
       foundIndex = results.findIndex((r) => {
@@ -94,6 +95,7 @@ export async function GET(req: Request) {
       if (foundIndex >= 0) {
         const p = results[foundIndex]
         found = { ...p, score: scorePlace(p), gaps: gaps(p) }
+        gbpData = p
       }
     }
 
@@ -105,9 +107,10 @@ export async function GET(req: Request) {
       business: found,
       businessRank: foundIndex >= 0 ? foundIndex + 1 : null,
       competitors,
+      gbpData,
       note: foundIndex < 0 && business ? 'Business not found in top local results for this search. That usually means low visibility for this term.' : null,
     })
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'lookup failed' }, { status: 500 })
+  } catch (e: unknown) {
+    return NextResponse.json({ error: String(e) || 'lookup failed' }, { status: 500 })
   }
 }

@@ -1,4 +1,3 @@
-import { siteConfig } from '@/config/site'
 
 export const hero = {
   eyebrow: { lead: 'AI & IT Systems for', emphasis: 'Local Business' },
