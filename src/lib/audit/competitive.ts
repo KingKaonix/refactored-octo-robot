@@ -1,8 +1,4 @@
-import type { CompetitiveAudit, AuditSource } from './types'
-
-function createSource(type: AuditSource['type'], url?: string, field?: string): AuditSource {
-  return { type, url, field, timestamp: new Date().toISOString() }
-}
+import type { CompetitiveAudit } from './types'
 
 interface CompetitorKeywordData {
   keyword: string
@@ -16,8 +12,6 @@ export function analyzeCompetitive(
   competitorKeywords: CompetitorKeywordData[],
   backlinkData: { competitor: string; referringDomains: number; topLinks: string[] }[],
 ): CompetitiveAudit {
-  const source = { type: 'api' as const, timestamp: new Date().toISOString() }
-
   // Competitor Gaps
   const competitorGaps = competitorKeywords
     .filter((k) => k.ourPosition === null || k.ourPosition > 10)
@@ -52,7 +46,7 @@ export function analyzeCompetitive(
   }
 
   const topCompetitors = Array.from(competitorMap.entries())
-    .map(([name, data]) => ({
+    .map(([_name, data]) => ({
       name: data.name,
       domain: data.domain,
       visibilityScore: Math.round(data.visibilityScore / data.keywords),
@@ -153,7 +147,7 @@ function identifyContentGaps(
 function calculateCompetitiveScore(
   competitorGaps: { opportunity: 'high' | 'medium' | 'low' }[],
   topCompetitors: { visibilityScore: number }[],
-  totalKeywords: number,
+  _totalKeywords: number,
 ): number {
   let score = 50 // Base score
 

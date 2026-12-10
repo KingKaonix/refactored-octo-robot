@@ -21,16 +21,6 @@ export async function notifyAgentOfBooking(data: AgentNotificationData): Promise
     return
   }
 
-  const formattedTime = new Date(data.startTime).toLocaleString('en-US', {
-    timeZone: data.timeZone,
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-
   await Promise.all(
     AGENT_EMAILS.map((email) =>
       emailService

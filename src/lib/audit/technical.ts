@@ -1,8 +1,4 @@
-import type { PageData, TechnicalAudit, AuditSource } from './types'
-
-function createSource(type: AuditSource['type'], url?: string, field?: string): AuditSource {
-  return { type, url, field, timestamp: new Date().toISOString() }
-}
+import type { PageData, TechnicalAudit } from './types'
 
 function calculateTechnicalScore(audit: Omit<TechnicalAudit, 'score'>): number {
   let score = 100
@@ -37,8 +33,6 @@ function calculateTechnicalScore(audit: Omit<TechnicalAudit, 'score'>): number {
 }
 
 export async function analyzeTechnical(pages: PageData[]): Promise<TechnicalAudit> {
-  const source = createSource('crawl')
-
   // Indexability
   const noindexPages = pages.filter((p) => p.metaRobots?.includes('noindex')).map((p) => p.url)
   const canonicalIssues = pages
@@ -75,7 +69,14 @@ export async function analyzeTechnical(pages: PageData[]): Promise<TechnicalAudi
   const validStructuredData = pages.reduce((acc, p) => acc + (p.structuredData?.length ?? 0), 0)
   const invalidStructuredData = 0 // Would need validation
   const structuredDataTypes = [
-    ...new Set(pages.flatMap((p) => p.structuredData?.map((sd: any) => sd['@type']) ?? [])),
+    ...new Set(
+      pages.flatMap(
+        (p) =>
+          (p.structuredData as Record<string, unknown>[] | undefined)?.map((sd) =>
+            String(sd['@type']),
+          ) ?? [],
+      ),
+    ),
   ]
   const missingRequiredFields: string[] = []
   const structuredDataErrors: string[] = []
@@ -117,15 +118,6 @@ export async function analyzeTechnical(pages: PageData[]): Promise<TechnicalAudi
     .map(([url]) => url)
 
   // Find broken internal links
-  const brokenInternalLinks: { from: string; to: string; status: number }[] = []
-  for (const page of pages) {
-    for (const link of page.internalLinks || []) {
-      if (!allUrls.has(link)) {
-        brokenLinks.push({ from: page.url, to: link, status: 404 })
-      }
-    }
-  }
-
   const linkDistribution: Record<string, number> = {}
   for (const [url, count] of internalLinkCounts) {
     linkDistribution[url] = count
@@ -139,9 +131,6 @@ export async function analyzeTechnical(pages: PageData[]): Promise<TechnicalAudi
   const redirectLoops = redirectChains
     .filter((c) => new Set(c.chain).size !== c.chain.length)
     .map((c) => c.chain.join(' -> '))
-
-  const temporaryRedirects = 0 // Would need to check 302 vs 301
-  const permanentRedirects = redirectChains.length
 
   const technicalAudit: TechnicalAudit = {
     indexability: {

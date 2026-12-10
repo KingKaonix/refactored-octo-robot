@@ -1,7 +1,7 @@
 'use client'
 
 import { useSearchParams } from 'next/navigation'
-import { useState, useEffect, Suspense } from 'react'
+import { useState, Suspense } from 'react'
 
 import { LeadCaptureForm, type LeadFormData } from '@/components/rankings/LeadCaptureForm'
 import { ResultsDisplay } from '@/components/rankings/ResultsDisplay'
@@ -40,32 +40,21 @@ function RankingsContent() {
     category: string
     city: string
   } | null>(null)
-  const [referral, setReferral] = useState<{
-    refClientId?: string
-    utmSource?: string
-    utmMedium?: string
-    utmCampaign?: string
-    utmContent?: string
-  }>({})
 
   const searchParams = useSearchParams()
 
-  useEffect(() => {
-    const ref = searchParams.get('ref')
-    const utmSource = searchParams.get('utm_source')
-    const utmMedium = searchParams.get('utm_medium')
-    const utmCampaign = searchParams.get('utm_campaign')
-    const utmContent = searchParams.get('utm_content')
-    if (ref || utmSource) {
-      setReferral({
-        refClientId: ref || undefined,
-        utmSource: utmSource || undefined,
-        utmMedium: utmMedium || undefined,
-        utmCampaign: utmCampaign || undefined,
-        utmContent: utmContent || undefined,
-      })
-    }
-  }, [searchParams])
+  const ref = searchParams.get('ref')
+  const utmSource = searchParams.get('utm_source')
+  const utmMedium = searchParams.get('utm_medium')
+  const utmCampaign = searchParams.get('utm_campaign')
+  const utmContent = searchParams.get('utm_content')
+  const referral = {
+    refClientId: ref || undefined,
+    utmSource: utmSource || undefined,
+    utmMedium: utmMedium || undefined,
+    utmCampaign: utmCampaign || undefined,
+    utmContent: utmContent || undefined,
+  }
 
   const handleSearch = async (params: { business: string; category: string; city: string }) => {
     setError('')

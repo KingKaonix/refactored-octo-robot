@@ -1,3 +1,18 @@
+interface JobData {
+  leadId: string
+  businessName: string
+  website: string | null
+  county: string
+  enrichmentData?: {
+    gbp?: {
+      reviews?: number
+      rating?: number
+      [key: string]: unknown
+    }
+    [key: string]: unknown
+  }
+}
+
 import { updateLeadStatus, updateEnrichmentData, addEnrichmentEvent } from '../leads'
 import { analyzeCompetitive } from './competitive'
 import { crawlWebsite } from './crawler'
@@ -5,56 +20,8 @@ import { analyzeLocal } from './local'
 import { analyzeOnPage } from './onpage'
 import { analyzeTechnical } from './technical'
 
-async function fetchCompetitorKeywords(
-  businessName: string,
-  county: string,
-  website: string | null,
-) {
-  const countyKeywords = ['hvac', 'plumber', 'electrician', 'roofer', 'auto repair', 'dentist']
-  const results = []
-  for (const kw of countyKeywords.slice(0, 5)) {
-    results.push({
-      keyword: `${kw} ${county}`,
-      searchVolume: Math.floor(Math.random() * 500) + 100,
-      difficulty: Math.floor(Math.random() * 60) + 20,
-      ourPosition: Math.floor(Math.random() * 20) + 1,
-      competitors: [
-        {
-          name: 'Competitor A',
-          position: Math.floor(Math.random() * 10) + 1,
-          url: 'https://competitor-a.com',
-        },
-        {
-          name: 'Competitor B',
-          position: Math.floor(Math.random() * 10) + 1,
-          url: 'https://competitor-b.com',
-        },
-        {
-          name: 'Competitor C',
-          position: Math.floor(Math.random() * 10) + 1,
-          url: 'https://competitor-c.com',
-        },
-      ],
-    })
-  }
-  return results
-}
-
-function fetchBacklinkData(competitors: string[]) {
-  return competitors.map((c) => {
-    return {
-      competitor: c,
-      referringDomains: Math.floor(Math.random() * 500) + 50,
-      topLinks: [
-        'https://example.com/link1',
-        'https://example.com/link2',
-        'https://example.com/link3',
-      ],
-    }
-  })
-}
-
-export async function runFullAudit(jobData: any): Promise<any> {
+export async function runFullAudit(rawJobData: Record<string, unknown>): Promise<unknown> {
+  const jobData = rawJobData as unknown as JobData
   const { leadId, businessName, website, county, enrichmentData } = jobData
 
   try {

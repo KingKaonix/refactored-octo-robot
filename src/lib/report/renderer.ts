@@ -1,15 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
-import puppeteer from 'puppeteer'
-
-const templatesDir = join(process.cwd(), 'src', 'lib', 'report', 'templates')
-
-function loadTemplate(name: string): string {
-  return readFileSync(join(templatesDir, name), 'utf-8')
-}
-
-function renderTemplate(template: string, data: Record<string, any>): string {
+export function renderTemplate(template: string, data: Record<string, unknown>): string {
   let html = template
 
   html = html.replace(/{{#each\s+(\w+)}}([\s\S]*?){{\/each}}/g, (match, key, content) => {
@@ -34,9 +23,9 @@ function renderTemplate(template: string, data: Record<string, any>): string {
 
   html = html.replace(/{{#if\s+([\w.]+)}}([\s\S]*?){{\/if}}/g, (match, key, content) => {
     const keys = key.split('.')
-    let value = data
+    let value: Record<string, unknown> | unknown = data
     for (const k of keys) {
-      value = value?.[k]
+      value = (value as Record<string, unknown> | null)?.[k]
     }
     return value ? content : ''
   })
@@ -45,9 +34,9 @@ function renderTemplate(template: string, data: Record<string, any>): string {
     /{{#if\s+([\w.]+)}}([\s\S]*?){{else}}([\s\S]*?){{\/if}}/g,
     (match, key, ifContent, elseContent) => {
       const keys = key.split('.')
-      let value = data
+      let value: Record<string, unknown> | unknown = data
       for (const k of keys) {
-        value = value?.[k]
+        value = (value as Record<string, unknown> | null)?.[k]
       }
       return value ? ifContent : elseContent
     },

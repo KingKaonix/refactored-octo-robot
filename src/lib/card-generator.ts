@@ -129,18 +129,18 @@ function drawDetails(ctx: CanvasRenderingContext2D, card: ShareableCard) {
   ctx.fillText(`${cardData.county} County`, startX + 80, startY + 60)
 }
 
-function drawFooter(ctx: CanvasRenderingContext2D, card: ShareableCard) {
+function drawFooter(ctx: CanvasRenderingContext2D, _card: ShareableCard) {
   ctx.fillStyle = BRAND_COLOR
   ctx.font = '600 14px system-ui, sans-serif'
   ctx.textAlign = 'center'
   ctx.fillText('View full report at county-rankings.com', CARD_WIDTH / 2, CARD_HEIGHT - 20)
 }
 
-export async function saveCardImage(card: ShareableCard, outputPath: string): Promise<void> {
+export async function saveCardImage(_card: ShareableCard, outputPath: string): Promise<void> {
   const fs = await import('node:fs/promises')
   const path = await import('node:path')
 
-  const buffer = await generateCardImage(card)
+  const buffer = await generateCardImage(_card)
   const dir = path.dirname(outputPath)
   await fs.mkdir(dir, { recursive: true })
   await fs.writeFile(outputPath, buffer)

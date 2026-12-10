@@ -239,8 +239,8 @@ export interface AuditJobData {
   county: string
   priority: number
   enrichmentData?: {
-    gbp?: any
-    websiteMeta?: any
-    techStack?: any
+    gbp?: Record<string, unknown>
+    websiteMeta?: Record<string, unknown>
+    techStack?: Record<string, unknown>
   }
 }

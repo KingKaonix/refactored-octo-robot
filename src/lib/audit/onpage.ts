@@ -1,39 +1,4 @@
-import * as cheerio from 'cheerio'
-
-import type { PageData, OnPageAudit, AuditSource } from './types'
-
-function createSource(type: AuditSource['type'], url?: string, field?: string): AuditSource {
-  return { type, url, field, timestamp: new Date().toISOString() }
-}
-
-function calculateOnPageScore(audit: OnPageAudit): number {
-  let score = 100
-  score -= audit.titles.missing.length * 10
-  score -= audit.titles.tooShort.length * 3
-  score -= audit.titles.tooLong.length * 3
-  score -= audit.titles.duplicate.length * 5
-  score -= audit.titles.keywordMissing.length * 5
-
-  score -= audit.metaDescriptions.missing.length * 8
-  score -= audit.metaDescriptions.tooShort.length * 2
-  score -= audit.metaDescriptions.tooLong.length * 2
-  score -= audit.metaDescriptions.duplicate.length * 3
-
-  score -= audit.headings.missingH1.length * 10
-  score -= audit.headings.multipleH1.length * 5
-  score -= audit.headings.hierarchyIssues.length * 3
-
-  score -= audit.content.thinContent.length * 5
-  score -= audit.content.lowWordCount.length * 3
-
-  score -= audit.images.missingAlt.length * 2
-  score -= audit.images.emptyAlt.length * 1
-
-  score -= audit.internalLinks.lowInternalLinks.length * 2
-  score -= audit.internalLinks.anchorTextIssues.length * 2
-
-  return Math.max(0, Math.min(100, score))
-}
+import type { PageData, OnPageAudit } from './types'
 
 export function analyzeOnPage(pages: PageData[], targetKeywords: string[] = []): OnPageAudit {
   // Titles

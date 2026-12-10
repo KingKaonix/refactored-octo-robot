@@ -9,15 +9,10 @@ interface SchedulePageProps {
 }
 
 export default function SchedulePage({ searchParams }: SchedulePageProps) {
-  const [timeZone, setTimeZone] = useState<string>('UTC')
+  const [timeZone] = useState<string>(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [leadId, setLeadId] = useState<string>('')
   const [eventType, setEventType] = useState<'discovery' | 'delivery'>('discovery')
   const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    const detectedTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    setTimeZone(detectedTimeZone)
-  }, [])
 
   useEffect(() => {
     const loadParams = async () => {
@@ -39,18 +34,18 @@ export default function SchedulePage({ searchParams }: SchedulePageProps) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-600">Loading scheduler...</div>
+      <div className="flex min-h-screen items-center justify-center bg-muted/50">
+        <div className="animate-pulse text-muted-foreground">Loading scheduler...</div>
       </div>
     )
   }
 
   if (!leadId) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-        <div className="w-full max-w-md rounded-lg bg-white p-8 text-center shadow">
-          <h1 className="mb-4 text-2xl font-bold text-gray-900">Missing Lead ID</h1>
-          <p className="mb-6 text-gray-600">
+      <div className="flex min-h-screen items-center justify-center bg-muted/50 p-4">
+        <div className="w-full max-w-md rounded-lg bg-card p-8 text-center shadow">
+          <h1 className="mb-4 text-2xl font-bold text-foreground">Missing Lead ID</h1>
+          <p className="mb-6 text-muted-foreground">
             This scheduling link requires a valid lead ID. Please use the link from your email or
             contact support.
           </p>
@@ -58,7 +53,7 @@ export default function SchedulePage({ searchParams }: SchedulePageProps) {
             href={process.env.NEXT_PUBLIC_CALCOM_URL || 'https://cal.com/kaosnet'}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block rounded-lg bg-blue-600 px-6 py-3 text-white hover:bg-blue-700"
+            className="inline-block rounded-lg bg-primary px-6 py-3 text-primary-foreground hover:bg-primary/90"
           >
             Book Directly on Cal.com
           </a>
@@ -83,26 +78,26 @@ export default function SchedulePage({ searchParams }: SchedulePageProps) {
       : "We'll walk through your SEO audit findings, discuss your goals, and outline a prioritized action plan."
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-12">
+    <div className="min-h-screen bg-muted/50 px-4 py-12">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-8 text-white">
+        <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
+          <div className="bg-primary p-8 text-primary-foreground">
             <h1 className="mb-2 text-3xl font-bold">{title}</h1>
-            <p className="text-lg text-blue-100">{description}</p>
+            <p className="text-lg text-primary/80">{description}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
-              <span className="rounded-full bg-white/20 px-3 py-1">
+              <span className="rounded-full bg-primary/10 px-3 py-1">
                 Timezone detected: {timeZone}
               </span>
-              <span className="rounded-full bg-white/20 px-3 py-1">
+              <span className="rounded-full bg-primary/10 px-3 py-1">
                 {eventType === 'discovery' ? '15 minutes' : '45 minutes'}
               </span>
             </div>
           </div>
 
           <div className="p-8">
-            <div className="mb-6 rounded-lg bg-gray-50 p-4">
-              <h2 className="mb-2 font-semibold text-gray-900">Before you book:</h2>
-              <ul className="space-y-1 text-sm text-gray-600">
+            <div className="mb-6 rounded-lg bg-muted/50 p-4">
+              <h2 className="mb-2 font-semibold text-foreground">Before you book:</h2>
+              <ul className="space-y-1 text-sm text-muted-foreground">
                 <li>• Have your Google Analytics / Search Console access ready</li>
                 <li>• Know your Google Business Profile login (if claimed)</li>
                 <li>• Be prepared to discuss your top 3 business goals</li>
@@ -119,14 +114,14 @@ export default function SchedulePage({ searchParams }: SchedulePageProps) {
               onEventBooked={handleEventBooked}
             />
 
-            <div className="mt-8 text-center text-sm text-gray-500">
+            <div className="mt-8 text-center text-sm text-muted-foreground">
               <p>
                 Having trouble?{' '}
                 <a
                   href={process.env.NEXT_PUBLIC_CALCOM_URL || 'https://cal.com/kaosnet'}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   Book directly on Cal.com
                 </a>

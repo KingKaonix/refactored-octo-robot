@@ -79,7 +79,7 @@ async function fetchWithTimeout(
     })
     clearTimeout(timeoutId)
     return { response, finalUrl: url, redirectChain }
-  } catch (error) {
+  } catch {
     clearTimeout(timeoutId)
     return null
   }
@@ -87,7 +87,7 @@ async function fetchWithTimeout(
 
 function parseRobotsTxt(
   content: string,
-  userAgent = '*',
+  _userAgent = '*',
 ): { allowed: string[]; disallowed: string[]; crawlDelay?: number } {
   const allowed: string[] = []
   const disallowed: string[] = []
@@ -144,7 +144,7 @@ function extractPageData(
   redirectedFrom?: string,
   redirectChain?: string[],
 ): PageData {
-  const html = $.html()
+  $.html()
   const title = $('title').first().text().trim() ?? ''
   const metaDescription = $('meta[name="description"]').attr('content')?.trim() ?? ''
   const h1 = $('h1').first().text().trim() ?? ''

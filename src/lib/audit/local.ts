@@ -1,19 +1,4 @@
-import type { LocalAudit, AuditSource } from './types'
-
-function createSource(type: AuditSource['type'], url?: string, field?: string): AuditSource {
-  return { type, url, field, timestamp: new Date().toISOString() }
-}
-
-interface GBPData {
-  categories?: string[]
-  photos?: string[]
-  hours?: Record<string, string>
-  posts?: string[]
-  qa?: string[]
-  attributes?: string[]
-  rating?: number
-  reviews?: number
-}
+import type { LocalAudit } from './types'
 
 interface CitationData {
   name: string
@@ -46,8 +31,6 @@ export function analyzeLocal(
     competitorPositions: Record<string, number>
   }[],
 ): LocalAudit {
-  const source = { type: 'gbp' as const, timestamp: new Date().toISOString() }
-
   // GBP Completeness
   const gbpCompleteness = {
     categories: !!gbpData?.categories?.length,

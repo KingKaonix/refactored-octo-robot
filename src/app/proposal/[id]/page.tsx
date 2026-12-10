@@ -1,7 +1,8 @@
 'use client'
 
+import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState, useEffect } from 'react'
 
 interface ProposalItem {
   serviceId: string
@@ -37,9 +38,9 @@ interface Proposal {
   signedAt: string | null
   paidAt: string | null
   expiresAt: string
+  clientSecret?: string | null
   stripePaymentIntentId: string | null
   signedPdfUrl: string | null
-  clientSecret?: string
 }
 
 export default function ProposalPage() {
@@ -54,9 +55,8 @@ export default function ProposalPage() {
   const [isSigning, setIsSigning] = useState(false)
   const [signature, setSignature] = useState('')
   const [signerName, setSignerName] = useState('')
-  const [showPayment, setShowPayment] = useState(false)
-  const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [paymentProcessing, setPaymentProcessing] = useState(false)
+  const [isExpired, setIsExpired] = useState(false)
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
@@ -71,26 +71,23 @@ export default function ProposalPage() {
     })
   }
 
-  const loadProposal = async () => {
-    try {
-      const response = await fetch(`/api/proposals/${proposalId}`)
-      if (!response.ok) {
-        throw new Error('Proposal not found')
-      }
-      const data = await response.json()
-      setProposal(data.proposal)
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret)
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load proposal')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
   useEffect(() => {
-    loadProposal()
+    async function load() {
+      try {
+        const response = await fetch(`/api/proposals/${proposalId}`)
+        if (!response.ok) {
+          throw new Error('Proposal not found')
+        }
+        const data = await response.json()
+        setProposal(data.proposal)
+        setIsExpired(Date.parse(data.proposal.expiresAt) < Date.now())
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load proposal')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    load()
   }, [proposalId])
 
   const handleSign = async () => {
@@ -118,10 +115,6 @@ export default function ProposalPage() {
 
       const data = await response.json()
       setProposal(data.proposal)
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret)
-        setShowPayment(true)
-      }
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to sign proposal')
     } finally {
@@ -145,9 +138,6 @@ export default function ProposalPage() {
 
       const data = await response.json()
       setProposal(data.proposal)
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret)
-      }
       alert('Payment processed! You will receive an onboarding email shortly.')
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Payment processing failed')
@@ -171,9 +161,6 @@ export default function ProposalPage() {
 
       const data = await response.json()
       setProposal(data.proposal)
-      if (data.clientSecret) {
-        setClientSecret(data.clientSecret)
-      }
       alert('Proposal resent successfully')
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to resend proposal')
@@ -182,39 +169,40 @@ export default function ProposalPage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-600">Loading proposal...</div>
+      <div className="flex min-h-screen items-center justify-center bg-muted/50">
+        <div className="animate-pulse text-muted-foreground">Loading proposal...</div>
       </div>
     )
   }
 
   if (error || !proposal) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-        <div className="w-full max-w-md rounded-lg bg-white p-8 text-center shadow">
-          <h1 className="mb-4 text-2xl font-bold text-gray-900">Proposal Not Found</h1>
-          <p className="mb-6 text-gray-600">{error || 'This proposal could not be loaded.'}</p>
-          <a href="/" className="text-blue-600 hover:underline">
+      <div className="flex min-h-screen items-center justify-center bg-muted/50 p-4">
+        <div className="w-full max-w-md rounded-lg bg-card p-8 text-center shadow">
+          <h1 className="mb-4 text-2xl font-bold text-foreground">Proposal Not Found</h1>
+          <p className="mb-6 text-muted-foreground">
+            {error || 'This proposal could not be loaded.'}
+          </p>
+          <Link href="/" className="text-primary hover:underline">
             Return to homepage
-          </a>
+          </Link>
         </div>
       </div>
     )
   }
 
-  const isExpired = new Date(proposal.expiresAt) < new Date()
   const isActionable = ['draft', 'sent', 'viewed'].includes(proposal.status)
   const isSigned = ['signed', 'paid'].includes(proposal.status)
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-12">
+    <div className="min-h-screen bg-muted/50 px-4 py-12">
       <div className="mx-auto max-w-4xl">
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="bg-gradient-to-r from-blue-600 to-blue-800 p-8 text-white">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="bg-primary p-8 text-primary-foreground">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h1 className="mb-2 text-3xl font-bold">Proposal {proposal.id}</h1>
-                <p className="text-blue-100">
+                <p className="text-primary/80">
                   Prepared for {proposal.leadName} at {proposal.businessName}
                 </p>
               </div>
@@ -222,16 +210,16 @@ export default function ProposalPage() {
                 <span
                   className={`rounded-full px-4 py-2 text-sm font-medium ${
                     isSigned
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-primary/10 text-primary'
                       : isExpired
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-yellow-100 text-yellow-800'
+                        ? 'bg-destructive/10 text-destructive'
+                        : 'bg-primary/10 text-primary'
                   }`}
                 >
                   {proposal.status.toUpperCase()}
                 </span>
                 {isExpired && isActionable && (
-                  <span className="rounded-full bg-red-100 px-4 py-2 text-sm font-medium text-red-800">
+                  <span className="rounded-full bg-destructive/10 px-4 py-2 text-sm font-medium text-destructive">
                     EXPIRED
                   </span>
                 )}
@@ -241,39 +229,41 @@ export default function ProposalPage() {
 
           <div className="p-8">
             {retry && (
-              <div className="mb-6 rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-yellow-800">
+              <div className="mb-6 rounded-lg border border-border bg-card p-4 text-card-foreground">
                 <strong>Payment Retry:</strong> Your previous payment was not processed. Please
                 complete the deposit payment below to proceed.
               </div>
             )}
 
             <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-              <div className="rounded-lg bg-gray-50 p-6">
-                <h3 className="mb-2 text-sm font-medium text-gray-500">Subtotal</h3>
-                <p className="text-2xl font-bold text-gray-900">
+              <div className="rounded-lg bg-muted/50 p-6">
+                <h3 className="mb-2 text-sm font-medium text-muted-foreground">Subtotal</h3>
+                <p className="text-2xl font-bold text-foreground">
                   {formatCurrency(proposal.subtotal)}
                 </p>
               </div>
-              <div className="rounded-lg bg-blue-50 p-6">
-                <h3 className="mb-2 text-sm font-medium text-gray-500">50% Deposit Due Now</h3>
-                <p className="text-2xl font-bold text-blue-600">
+              <div className="rounded-lg bg-primary/10 p-6">
+                <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+                  50% Deposit Due Now
+                </h3>
+                <p className="text-2xl font-bold text-primary">
                   {formatCurrency(proposal.depositAmount)}
                 </p>
               </div>
-              <div className="rounded-lg bg-gray-50 p-6">
-                <h3 className="mb-2 text-sm font-medium text-gray-500">Balance Due</h3>
-                <p className="text-2xl font-bold text-gray-900">
+              <div className="rounded-lg bg-muted/50 p-6">
+                <h3 className="mb-2 text-sm font-medium text-muted-foreground">Balance Due</h3>
+                <p className="text-2xl font-bold text-foreground">
                   {formatCurrency(proposal.balanceAmount)}
                 </p>
               </div>
             </div>
 
-            <div className="mb-8 rounded-lg bg-gray-50 p-4">
-              <h3 className="mb-2 font-semibold text-gray-900">Services Included</h3>
+            <div className="mb-8 rounded-lg bg-muted/50 p-4">
+              <h3 className="mb-2 font-semibold text-foreground">Services Included</h3>
               <ul className="space-y-2">
-                {proposal.items.map((item, index) => (
-                  <li key={index} className="flex justify-between text-sm">
-                    <span className="text-gray-600">
+                {proposal.items.map((item) => (
+                  <li key={item.serviceId} className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">
                       {item.serviceId.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
                     </span>
                     <span className="font-medium">
@@ -284,61 +274,59 @@ export default function ProposalPage() {
               </ul>
             </div>
 
-            <div className="prose mb-8 max-w-none">
-              <div className="rounded-lg bg-gray-50 p-6 text-sm whitespace-pre-wrap text-gray-700">
-                {proposal.scopeAndDeliverables}
-              </div>
+            <div className="mb-8 rounded-lg bg-muted/50 p-6 text-sm whitespace-pre-wrap text-muted-foreground">
+              {proposal.scopeAndDeliverables}
             </div>
 
-            <div className="border-t border-gray-200 pt-8">
-              <h2 className="mb-6 text-xl font-bold text-gray-900">Terms & Conditions</h2>
+            <div className="border-t border-border pt-8">
+              <h2 className="mb-6 text-xl font-bold text-foreground">Terms & Conditions</h2>
 
-              <div className="space-y-6 text-sm text-gray-700">
+              <div className="space-y-6 text-sm text-muted-foreground">
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-900">Scope of Work</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">Scope of Work</h3>
                   <p className="whitespace-pre-wrap">{proposal.terms.scopeOfWork}</p>
                 </div>
 
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-900">Deliverables</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">Deliverables</h3>
                   <ul className="list-inside list-disc space-y-1">
                     {proposal.terms.deliverables.map((d, i) => (
-                      <li key={i}>{d}</li>
+                      <li key={`${d}-${i}`}>{d}</li>
                     ))}
                   </ul>
                 </div>
 
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-900">Timeline</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">Timeline</h3>
                   <p>{proposal.terms.timeline}</p>
                 </div>
 
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-900">Payment Terms</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">Payment Terms</h3>
                   <p>{proposal.terms.paymentTerms}</p>
                 </div>
 
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-900">Termination Clause</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">Termination Clause</h3>
                   <p>{proposal.terms.terminationClause}</p>
                 </div>
 
                 <div>
-                  <h3 className="mb-2 font-semibold text-gray-900">IP Ownership</h3>
+                  <h3 className="mb-2 font-semibold text-foreground">IP Ownership</h3>
                   <p>{proposal.terms.ipOwnership}</p>
                 </div>
               </div>
 
-              <div className="mt-8 rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <h3 className="mb-4 font-semibold text-blue-900">Acceptance</h3>
-                <p className="mb-4 text-sm text-blue-800">
+              <div className="mt-8 rounded-lg border border-chart-3/30 bg-chart-3/10 p-4">
+                <h3 className="mb-4 font-semibold text-chart-3">Acceptance</h3>
+                <p className="mb-4 text-sm text-chart-3/80">
                   By signing below, you acknowledge and accept all scope items, deliverables, and
                   acceptance criteria outlined in this proposal. A 50% deposit is required to begin
                   work.
                 </p>
 
                 {isSigned ? (
-                  <div className="rounded-lg border-green-200 bg-green-50 p-4 text-green-800">
+                  <div className="rounded-lg border bg-card p-4 text-card-foreground">
                     <p className="font-semibold">
                       ✓ Proposal signed by{' '}
                       {proposal.terms.price?.deposit ? 'client' : 'authorized representative'} on{' '}
@@ -354,7 +342,7 @@ export default function ProposalPage() {
                         <button
                           onClick={handlePaymentComplete}
                           disabled={paymentProcessing}
-                          className="rounded-lg bg-blue-600 px-6 py-3 text-white hover:bg-blue-700 disabled:opacity-50"
+                          className="rounded-lg bg-primary px-6 py-3 text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                         >
                           {paymentProcessing ? 'Processing...' : 'Complete Deposit Payment'}
                         </button>
@@ -364,27 +352,33 @@ export default function ProposalPage() {
                 ) : isActionable && !isExpired ? (
                   <div className="space-y-4">
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-700">
+                      <label
+                        htmlFor="signerName"
+                        className="mb-1 block text-sm font-medium text-muted-foreground"
+                      >
                         Your Full Name
                       </label>
                       <input
                         type="text"
                         value={signerName}
                         onChange={(e) => setSignerName(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                        className="w-full rounded-lg border border-muted px-4 py-2 focus:border-primary focus:ring-2 focus:ring-primary"
                         placeholder="Enter your full name"
                         required
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-700">
+                      <label
+                        htmlFor="signature"
+                        className="mb-1 block text-sm font-medium text-muted-foreground"
+                      >
                         Signature (type your name)
                       </label>
                       <input
                         type="text"
                         value={signature}
                         onChange={(e) => setSignature(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                        className="w-full rounded-lg border border-muted px-4 py-2 focus:border-primary focus:ring-2 focus:ring-primary"
                         placeholder="Type your name as signature"
                         required
                       />
@@ -392,17 +386,17 @@ export default function ProposalPage() {
                     <button
                       onClick={handleSign}
                       disabled={isSigning || !signature || !signerName}
-                      className="w-full rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+                      className="w-full rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     >
                       {isSigning ? 'Signing...' : 'Accept & Sign Proposal'}
                     </button>
-                    <p className="text-center text-xs text-gray-500">
+                    <p className="text-center text-xs text-muted-foreground">
                       Typing your name above constitutes a legally binding electronic signature
                       under the ESIGN Act.
                     </p>
                   </div>
                 ) : isExpired ? (
-                  <div className="rounded-lg border-red-200 bg-red-50 p-4 text-red-800">
+                  <div className="rounded-lg border-destructive/10 bg-destructive/10 p-4 text-destructive">
                     <p className="font-semibold">This proposal has expired.</p>
                     <p className="mt-2">
                       Please contact us to request a new proposal with updated pricing and
@@ -410,19 +404,19 @@ export default function ProposalPage() {
                     </p>
                     <button
                       onClick={handleResend}
-                      className="mt-4 font-medium text-red-600 hover:underline"
+                      className="mt-4 font-medium text-destructive hover:underline"
                     >
                       Request New Proposal
                     </button>
                   </div>
                 ) : (
-                  <div className="rounded-lg border-gray-200 bg-gray-50 p-4 text-gray-600">
+                  <div className="rounded-lg border border-border bg-muted/50 p-4 text-muted-foreground">
                     <p>This proposal is in {proposal.status} status and cannot be modified.</p>
                   </div>
                 )}
               </div>
 
-              <div className="mt-8 border-t border-gray-200 pt-6 text-sm text-gray-500">
+              <div className="mt-8 border-t border-border pt-6 text-sm text-muted-foreground">
                 <p>Proposal created: {formatDate(proposal.createdAt)}</p>
                 <p>Expires: {formatDate(proposal.expiresAt)}</p>
                 <p>Questions? Contact us at hello@kaosnet.org</p>
