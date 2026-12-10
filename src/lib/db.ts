@@ -1,11 +1,12 @@
-import Database from 'better-sqlite3';
-import { join } from 'node:path';
+import { join } from 'node:path'
 
-const dbPath = join(process.cwd(), 'dev.db');
-const db = new Database(dbPath);
+import Database from 'better-sqlite3'
 
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+const dbPath = join(process.cwd(), 'dev.db')
+const db = new Database(dbPath)
+
+db.pragma('journal_mode = WAL')
+db.pragma('foreign_keys = ON')
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS leads (
@@ -42,6 +43,6 @@ CREATE INDEX IF NOT EXISTS idx_leads_tenant ON leads(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_leads_email_business_created ON leads(email, business_name, created_at);
 CREATE INDEX IF NOT EXISTS idx_enrichment_lead ON enrichment_events(lead_id);
 CREATE INDEX IF NOT EXISTS idx_enrichment_type ON enrichment_events(type);
-`);
+`)
 
-export { db };
+export { db }

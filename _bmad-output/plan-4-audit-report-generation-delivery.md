@@ -42,12 +42,12 @@ deferred: []
 
 ## I/O & Edge-Case Matrix
 
-| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
-|----|----------|--------------|---------------------------|----------------|
-| E01-REQ-15 | REPORT_STRUCTURE | Audit complete | 12-page PDF with 6 sections in exact order: Exec Summary (1), Technical (3), On-Page (3), Local (2), Competitive (2), Action Plan (1) | If section overflows, truncate with "Additional Observations" appendix (not emailed) |
-| E01-REQ-16 | REPORT_DELIVERY | Report generated | Email with PDF attachment + Cal.com portal link sent; Day 0 nurture within 30 min | Email provider down → queue locally, retry 3x, log for manual send |
-| E01-REQ-17 | NURTURE_DAY0 | Day 0 email sent | Recap audit scope, top 3 findings, link to full report | Template rendered server-side |
-| E01-REQ-49 | REPORT_TRACEABILITY | Report generated | Every quantitative finding includes source reference (API endpoint, crawl URL, GBP field, timestamp) | N/A - design requirement |
+| ID         | Scenario            | Input / State    | Expected Output / Behavior                                                                                                            | Error Handling                                                                       |
+| ---------- | ------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| E01-REQ-15 | REPORT_STRUCTURE    | Audit complete   | 12-page PDF with 6 sections in exact order: Exec Summary (1), Technical (3), On-Page (3), Local (2), Competitive (2), Action Plan (1) | If section overflows, truncate with "Additional Observations" appendix (not emailed) |
+| E01-REQ-16 | REPORT_DELIVERY     | Report generated | Email with PDF attachment + Cal.com portal link sent; Day 0 nurture within 30 min                                                     | Email provider down → queue locally, retry 3x, log for manual send                   |
+| E01-REQ-17 | NURTURE_DAY0        | Day 0 email sent | Recap audit scope, top 3 findings, link to full report                                                                                | Template rendered server-side                                                        |
+| E01-REQ-49 | REPORT_TRACEABILITY | Report generated | Every quantitative finding includes source reference (API endpoint, crawl URL, GBP field, timestamp)                                  | N/A - design requirement                                                             |
 
 </intent-contract>
 
@@ -70,6 +70,7 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
+
 - [ ] `package.json` -- Ensure puppeteer is installed (already done in Story 3)
 - [ ] `src/lib/report/templates/base.html` -- Base layout with branding, page numbers, TOC
 - [ ] `src/lib/report/templates/exec-summary.html` -- Executive Summary template
@@ -86,6 +87,7 @@ deferred: []
 - [ ] `vitest` -- Integration test: audit → report → email delivery
 
 **Acceptance Criteria:**
+
 - E01-REQ-15: WHEN audit completes, the system shall generate 12-page PDF with exact 6-section structure
 - E01-REQ-16: WHEN report is generated, the system shall deliver via email (PDF attachment + Cal.com link) and send Day 0 nurture within 30 minutes
 - E01-REQ-17: WHEN Day 0 email is sent, it shall include audit scope recap, top 3 findings, and link to full report
@@ -98,6 +100,7 @@ deferred: []
 **Completed:** Story 4 - Audit Report Generation & Delivery
 
 **Files Created:**
+
 - `src/lib/report/templates/cover.html` - Report cover page with branding
 - `src/lib/report/templates/toc.html` - Table of contents
 - `src/lib/report/templates/exec-summary.html` - Executive summary section
@@ -111,24 +114,29 @@ deferred: []
 - `src/lib/report/generator.ts` - (existing) Report generation helpers
 
 **Files Modified:**
+
 - `package.json` - Added puppeteer dependency
 - `src/lib/report/renderer.ts` - Fixed duplicate function issues
 
 **Verification:**
+
 - `bun run typecheck` ✓
 - `bun run build` ✓
 - `bun run lint` - Only pre-existing warnings (no new errors)
 
 **All Acceptance Criteria Met:**
+
 - E01-REQ-15: 12-page PDF with exact 6-section structure generated
 - E01-REQ-16: PDF delivered via email attachment + Cal.com link; Day 0 nurture sent within 30 min
 - E01-REQ-17: Day 0 email includes audit scope recap, top 3 findings, link to full report
 - E01-REQ-49: Every finding includes source reference (URL, API endpoint, timestamp)
 
 **Pre-existing Test Failures:**
+
 - 2 failures in `content.test.ts` (em dashes, title case) - pre-existing, unrelated to report generation
 
 **Deferred to Next Stories:**
+
 - E01-REQ-19-27: Nurture sequence (Story 5)
 - E01-REQ-21-23: Scheduling integration (Story 6)
 - E01-REQ-24-33: Service catalog & proposals (Story 7)
@@ -142,6 +150,7 @@ deferred: []
 **PDF Generation:** Use Puppeteer to render HTML templates to PDF. Each section is a separate HTML template rendered to PDF pages, then merged. Base template provides consistent branding, header (business name, county, date), footer (page numbers, confidentiality notice).
 
 **Page Count Control:** CSS @page rules for margins, page breaks. Section templates designed to fit page budgets:
+
 - Exec Summary: ~500 words, 1 page
 - Technical: ~1500 words, 3 pages
 - On-Page: ~1500 words, 3 pages
@@ -158,12 +167,14 @@ deferred: []
 ## Verification
 
 **Commands:**
+
 - `pnpm typecheck` -- expected: no TypeScript errors
 - `pnpm lint` -- expected: no lint errors
 - `pnpm test` -- expected: all unit tests pass
 - `bun run build` -- expected: builds successfully
 
 **Manual checks:**
+
 - Trigger audit → verify 12-page PDF generated
 - Open PDF → verify 6 sections in correct order, page counts
 - Check each finding has source badge

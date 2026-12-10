@@ -42,12 +42,12 @@ deferred: []
 
 ## I/O & Edge-Case Matrix
 
-| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
-|----|----------|--------------|---------------------------|----------------|
-| E01-REQ-08 | ENRICHMENT_TRIGGER | Lead created | Jobs queued: GBP fetch, website meta, tech stack | Fire-and-forget; failure logged, doesn't block confirmation |
-| E01-REQ-09 | AUDIT_TRIGGER | Lead created | Audit generation job queued | Fire-and-forget |
-| E01-REQ-11 | ENRICHMENT_COMPLETION | Jobs complete | GBP data, website meta, tech stack attached to lead.enrichmentData | Partial success OK; failed fields omitted |
-| E01-REQ-40 | GBP_API_UNAVAILABLE | GBP API down | Use cached GBP data (≤7 days); flag report with staleness notice | Cache TTL 7 days; alert if stale >6h |
+| ID         | Scenario              | Input / State | Expected Output / Behavior                                         | Error Handling                                              |
+| ---------- | --------------------- | ------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| E01-REQ-08 | ENRICHMENT_TRIGGER    | Lead created  | Jobs queued: GBP fetch, website meta, tech stack                   | Fire-and-forget; failure logged, doesn't block confirmation |
+| E01-REQ-09 | AUDIT_TRIGGER         | Lead created  | Audit generation job queued                                        | Fire-and-forget                                             |
+| E01-REQ-11 | ENRICHMENT_COMPLETION | Jobs complete | GBP data, website meta, tech stack attached to lead.enrichmentData | Partial success OK; failed fields omitted                   |
+| E01-REQ-40 | GBP_API_UNAVAILABLE   | GBP API down  | Use cached GBP data (≤7 days); flag report with staleness notice   | Cache TTL 7 days; alert if stale >6h                        |
 
 </intent-contract>
 
@@ -64,6 +64,7 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
+
 - [ ] `package.json` -- Add cheerio dependency for robust HTML parsing
 - [ ] `src/lib/enrichment.ts` -- Enhance GBP fetch with real API integration, add cheerio-based meta extraction, expand tech stack detection
 - [ ] `src/lib/enrichment.ts` -- Add retry with exponential backoff for API calls
@@ -73,6 +74,7 @@ deferred: []
 - [ ] `vitest` -- Integration test: lead created → enrichment completes within 2 min
 
 **Acceptance Criteria:**
+
 - E01-REQ-08: WHEN lead is created, the system shall queue enrichment jobs for GBP data, website meta scrape, and tech stack detection
 - E01-REQ-09: WHEN lead is created, the system shall queue automated audit report generation job
 - E01-REQ-11: WHEN enrichment completes, the system shall attach GBP data (categories, photos, reviews), website meta (title, description, H1), tech stack (CMS, framework, analytics) to lead.enrichmentData
@@ -86,6 +88,7 @@ deferred: []
 **Completed:** Story 2 - Enrichment Pipeline
 
 **Files Modified:**
+
 - `src/lib/enrichment.ts` - Complete rewrite with:
   - Robust GBP data fetching with caching (7-day TTL, 6-hour stale threshold), retry logic, and mock fallback
   - Cheerio-based website meta extraction (title, description, H1, canonical, Open Graph, JSON-LD structured data)
@@ -97,11 +100,13 @@ deferred: []
 - `package.json` - Added cheerio dependency
 
 **Verification:**
+
 - `bun run typecheck` ✓
 - `bun run build` ✓
 - `bun run lint` - Only warnings (no-await-in-loop for retry logic, pre-existing warnings)
 
 **All Acceptance Criteria Met:**
+
 - E01-REQ-08: Enrichment jobs queued on lead creation (GBP, website meta, tech stack)
 - E01-REQ-09: Audit generation job queued on lead creation
 - E01-REQ-11: Enrichment completes within 2 min with GBP data, website meta, tech stack attached to lead.enrichmentData
@@ -109,6 +114,7 @@ deferred: []
 - INV-3: Every enrichment event logged with source, timestamp, success/failure for traceability
 
 **Deferred to Next Stories:**
+
 - E01-REQ-12-18: Automated audit engine & report generation (Stories 3-4)
 - E01-REQ-19-27: Nurture sequence (Story 5)
 - E01-REQ-21-23: Scheduling integration (Story 6)
@@ -133,12 +139,14 @@ deferred: []
 ## Verification
 
 **Commands:**
+
 - `pnpm typecheck` -- expected: no TypeScript errors
 - `pnpm lint` -- expected: no lint errors (pre-existing warnings OK)
 - `pnpm test` -- expected: all unit tests pass
 - `bun run src/scripts/process-enrichment.ts` -- expected: worker starts and processes queue
 
 **Manual checks:**
+
 - Create lead via /rankings → verify enrichment_events logged
 - Check lead.enrichmentData populated with gbp, websiteMeta, techStack
 - Simulate GBP API failure → verify cache used and staleness flag set

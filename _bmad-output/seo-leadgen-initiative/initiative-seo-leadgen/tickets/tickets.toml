@@ -25,4 +25,7 @@ title = "Scale & Distribution"
 description = "Multi-county support, white-label tenant isolation, agency partner dashboard"
 covers = ["CAP-1", "CAP-9"]
 okrs = ["OKR-1", "OKR-5"]
-after = [{ epic = 1, needs = "tenant isolation in data model, branding/config per tenant" }, { epic = 2, needs = "client portal, service delivery workflow" }]
+after = [
+  { epic = 1, needs = "tenant isolation in data model, branding/config per tenant" },
+  { epic = 2, needs = "client portal, service delivery workflow" },
+]

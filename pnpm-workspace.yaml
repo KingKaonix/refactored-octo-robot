@@ -1,8 +1,14 @@
 packages: []
 
 allowBuilds:
+  '@prisma/engines': set this to true or false
+  better-sqlite3: set this to true or false
+  canvas: set this to true or false
+  esbuild: set this to true or false
   # Hooks install through the prepare script instead.
   lefthook: false
+  prisma: set this to true or false
+  puppeteer: set this to true or false
   # Next optimises images with it.
   sharp: true
 

@@ -1,62 +1,85 @@
-import { NextResponse } from 'next/server';
-import { findLeadById, updateLeadStatus, addEnrichmentEvent, updateEnrichmentData } from '@/lib/leads';
-import { emailService } from '@/lib/email';
+import { NextResponse } from 'next/server'
+
+import { emailService } from '@/lib/email'
+import {
+  findLeadById,
+  updateLeadStatus,
+  addEnrichmentEvent,
+  updateEnrichmentData,
+} from '@/lib/leads'
+import {
+  notifyAgentOfBooking,
+  notifyAgentOfCancellation,
+  notifyAgentOfReschedule,
+} from '@/lib/notifications'
 
 interface NurtureJob {
-  day: number;
-  subject: string;
-  template: string;
-  scheduledAt: string;
-  status: 'pending' | 'sent' | 'failed' | 'cancelled';
-  cancelledAt?: string;
-  reason?: string;
+  day: number
+  subject: string
+  template: string
+  scheduledAt: string
+  status: 'pending' | 'sent' | 'failed' | 'cancelled'
+  cancelledAt?: string
+  reason?: string
 }
 
 export async function POST(req: Request) {
   try {
-    const payload = await req.json();
-    
-    const eventType = payload.type;
-    const data = payload.data;
+    const payload = await req.json()
+
+    const eventType = payload.type
+    const data = payload.data
 
     if (!eventType || !data) {
-      return NextResponse.json({ error: 'Invalid webhook payload' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid webhook payload' }, { status: 400 })
     }
 
-    const leadId = data.responses?.leadId || data.metadata?.leadId;
-    
+    const leadId = data.responses?.leadId || data.metadata?.leadId
+
     if (!leadId) {
-      console.warn('Cal.com webhook: No leadId found in booking', { eventType, data });
-      return NextResponse.json({ received: true, warning: 'No leadId' });
+      console.warn('Cal.com webhook: No leadId found in booking', { eventType, data })
+      return NextResponse.json({ received: true, warning: 'No leadId' })
     }
 
-    const lead = findLeadById(leadId);
+    const lead = findLeadById(leadId)
     if (!lead) {
-      console.warn('Cal.com webhook: Lead not found', { leadId });
-      return NextResponse.json({ received: true, warning: 'Lead not found' });
+      console.warn('Cal.com webhook: Lead not found', { leadId })
+      return NextResponse.json({ received: true, warning: 'Lead not found' })
     }
 
     switch (eventType) {
       case 'BOOKING_CREATED': {
-        updateLeadStatus(leadId, 'BOOKED');
-        addEnrichmentEvent(leadId, 'APPOINTMENT_BOOKED', {
-          eventTypeId: data.eventTypeId,
-          startTime: data.startTime,
-          endTime: data.endTime,
-          attendee: data.attendees?.[0],
-          bookingUid: data.uid,
-        }, true);
+        updateLeadStatus(leadId, 'BOOKED')
+        addEnrichmentEvent(
+          leadId,
+          'APPOINTMENT_BOOKED',
+          {
+            eventTypeId: data.eventTypeId,
+            startTime: data.startTime,
+            endTime: data.endTime,
+            attendee: data.attendees?.[0],
+            bookingUid: data.uid,
+          },
+          true,
+        )
 
-        const nurtureJobs: NurtureJob[] = Array.isArray(lead.enrichmentData?.nurtureJobs) 
-          ? lead.enrichmentData.nurtureJobs 
-          : [];
-        const updatedJobs = nurtureJobs.map((job) => 
-          job.status === 'pending' ? { ...job, status: 'cancelled', cancelledAt: new Date().toISOString(), reason: 'Booked call' } : job
-        );
-        updateEnrichmentData(leadId, { nurtureJobs: updatedJobs });
+        const nurtureJobs: NurtureJob[] = Array.isArray(lead.enrichmentData?.nurtureJobs)
+          ? lead.enrichmentData.nurtureJobs
+          : []
+        const updatedJobs = nurtureJobs.map((job) =>
+          job.status === 'pending'
+            ? {
+                ...job,
+                status: 'cancelled',
+                cancelledAt: new Date().toISOString(),
+                reason: 'Booked call',
+              }
+            : job,
+        )
+        updateEnrichmentData(leadId, { nurtureJobs: updatedJobs })
 
         try {
-          const attendee = data.attendees?.[0];
+          const attendee = data.attendees?.[0]
           await emailService.sendBookingConfirmation({
             email: lead.email,
             name: lead.name,
@@ -64,35 +87,50 @@ export async function POST(req: Request) {
             startTime: data.startTime,
             endTime: data.endTime,
             timeZone: attendee?.timeZone || 'UTC',
-            meetingUrl: data.location || data.meetingUrl,
+            meetingUrl: data.location || data.meetingUrl || '',
             bookingUid: data.uid,
-          });
-          addEnrichmentEvent(leadId, 'EMAIL_SENT', { type: 'booking_confirmation' }, true);
+          })
+          addEnrichmentEvent(leadId, 'EMAIL_SENT', { type: 'booking_confirmation' }, true)
         } catch (emailError) {
-          console.error('Failed to send booking confirmation:', emailError);
-          addEnrichmentEvent(leadId, 'EMAIL_SENT', { type: 'booking_confirmation' }, false, String(emailError));
+          console.error('Failed to send booking confirmation:', emailError)
+          addEnrichmentEvent(
+            leadId,
+            'EMAIL_SENT',
+            { type: 'booking_confirmation' },
+            false,
+            String(emailError),
+          )
         }
 
-        console.log('[AGENT NOTIFICATION] New booking:', {
+        await notifyAgentOfBooking({
           leadId,
           leadName: lead.name,
           leadEmail: lead.email,
           businessName: lead.businessName,
           startTime: data.startTime,
+          endTime: data.endTime,
+          timeZone: data.attendees?.[0]?.timeZone || 'UTC',
+          meetingUrl: data.location || data.meetingUrl || '',
           bookingUid: data.uid,
-        });
+          eventType: (data.metadata?.eventType as 'discovery' | 'delivery') || 'discovery',
+        })
 
-        break;
+        break
       }
 
       case 'BOOKING_CANCELLED': {
         if (lead.status === 'BOOKED') {
-          updateLeadStatus(leadId, 'NURTURING');
+          updateLeadStatus(leadId, 'NURTURING')
         }
-        addEnrichmentEvent(leadId, 'APPOINTMENT_CANCELLED', {
-          bookingUid: data.uid,
-          cancelledAt: new Date().toISOString(),
-        }, true);
+        addEnrichmentEvent(
+          leadId,
+          'APPOINTMENT_CANCELLED',
+          {
+            bookingUid: data.uid,
+            cancelledAt: new Date().toISOString(),
+          },
+          true,
+        )
 
         try {
           await emailService.sendBookingCancellation({
@@ -100,23 +138,37 @@ export async function POST(req: Request) {
             name: lead.name,
             businessName: lead.businessName,
             startTime: data.startTime,
-          });
+          })
         } catch (emailError) {
-          console.error('Failed to send cancellation email:', emailError);
+          console.error('Failed to send cancellation email:', emailError)
         }
-        break;
+
+        await notifyAgentOfCancellation({
+          leadId,
+          leadName: lead.name,
+          leadEmail: lead.email,
+          businessName: lead.businessName,
+          startTime: data.startTime,
+          bookingUid: data.uid,
+        })
+        break
       }
 
       case 'BOOKING_RESCHEDULED': {
-        addEnrichmentEvent(leadId, 'APPOINTMENT_RESCHEDULED', {
-          bookingUid: data.uid,
-          newStartTime: data.startTime,
-          newEndTime: data.endTime,
-          rescheduledAt: new Date().toISOString(),
-        }, true);
+        addEnrichmentEvent(
+          leadId,
+          'APPOINTMENT_RESCHEDULED',
+          {
+            bookingUid: data.uid,
+            newStartTime: data.startTime,
+            newEndTime: data.endTime,
+            rescheduledAt: new Date().toISOString(),
+          },
+          true,
+        )
 
         try {
-          const attendee = data.attendees?.[0];
+          const attendee = data.attendees?.[0]
           await emailService.sendBookingReschedule({
             email: lead.email,
             name: lead.name,
@@ -125,26 +177,44 @@ export async function POST(req: Request) {
             newStartTime: data.startTime,
             newEndTime: data.endTime,
             timeZone: attendee?.timeZone || 'UTC',
-            meetingUrl: data.location || data.meetingUrl,
-          });
+            meetingUrl: data.location || data.meetingUrl || '',
+          })
         } catch (emailError) {
-          console.error('Failed to send reschedule email:', emailError);
+          console.error('Failed to send reschedule email:', emailError)
         }
-        break;
+
+        await notifyAgentOfReschedule({
+          leadId,
+          leadName: lead.name,
+          leadEmail: lead.email,
+          businessName: lead.businessName,
+          oldStartTime: data.oldStartTime,
+          newStartTime: data.startTime,
+          newEndTime: data.endTime,
+          timeZone: data.attendees?.[0]?.timeZone || 'UTC',
+          meetingUrl: data.location || data.meetingUrl || '',
+          bookingUid: data.uid,
+        })
+        break
       }
 
       case 'BOOKING_NO_SHOW': {
-        addEnrichmentEvent(leadId, 'APPOINTMENT_NO_SHOW', {
-          bookingUid: data.uid,
-          scheduledAt: data.startTime,
-        }, true);
-        break;
+        addEnrichmentEvent(
+          leadId,
+          'APPOINTMENT_NO_SHOW',
+          {
+            bookingUid: data.uid,
+            scheduledAt: data.startTime,
+          },
+          true,
+        )
+        break
       }
     }
 
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ received: true })
   } catch (error) {
-    console.error('Cal.com webhook error:', error);
-    return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 });
+    console.error('Cal.com webhook error:', error)
+    return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
   }
 }

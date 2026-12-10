@@ -7,7 +7,7 @@ export const appStarter = {
   eyebrow: { icon: AppWindowIcon, lead: 'Kaos Digital', emphasis: 'Systems' },
   title: 'Everything Your Business Needs, Connected',
   description:
-    'From your website to booking, chat, and reviews — Kaos Digital brings your systems together so you can focus on running your business.',
+    'From your website to booking, chat, and reviews - Kaos Digital brings your systems together so you can focus on running your business.',
   highlights: [
     'Modern websites built for local SEO',
     'Automated booking, chat, and reviews',

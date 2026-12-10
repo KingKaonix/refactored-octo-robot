@@ -69,20 +69,34 @@ export async function GET(req: Request) {
 
   try {
     const q = `${category} in ${city}`
-    const data: Record<string, unknown> = await serp({ engine: 'google_maps', q, type: 'search', hl: 'en', gl: 'us' }) as Record<string, unknown>
-    const results: Place[] = ((data.local_results as unknown) as Array<Record<string, unknown>> || []).slice(0, 20).map((r: Record<string, unknown>, i: number): Place => ({
-      position: (r.position as number) ?? i + 1,
-      title: r.title as string,
-      rating: r.rating as number | undefined,
-      reviews: r.reviews as number | undefined,
-      type: r.type as string | undefined,
-      address: r.address as string | undefined,
-      phone: r.phone as string | undefined,
-      website: r.website as string | undefined,
-      place_id: r.place_id as string | undefined,
-    }))
+    const data: Record<string, unknown> = (await serp({
+      engine: 'google_maps',
+      q,
+      type: 'search',
+      hl: 'en',
+      gl: 'us',
+    })) as Record<string, unknown>
+    const results: Place[] = (
+      (data.local_results as unknown as Array<Record<string, unknown>>) || []
+    )
+      .slice(0, 20)
+      .map((r: Record<string, unknown>, i: number): Place => ({
+        position: (r.position as number) ?? i + 1,
+        title: r.title as string,
+        rating: r.rating as number | undefined,
+        reviews: r.reviews as number | undefined,
+        type: r.type as string | undefined,
+        address: r.address as string | undefined,
+        phone: r.phone as string | undefined,
+        website: r.website as string | undefined,
+        place_id: r.place_id as string | undefined,
+      }))
 
-    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    const norm = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
     const bnorm = norm(business)
     let found: (Place & { score: number; gaps: string[] }) | null = null
     let gbpData: Place | null = null
@@ -108,7 +122,10 @@ export async function GET(req: Request) {
       businessRank: foundIndex >= 0 ? foundIndex + 1 : null,
       competitors,
       gbpData,
-      note: foundIndex < 0 && business ? 'Business not found in top local results for this search. That usually means low visibility for this term.' : null,
+      note:
+        foundIndex < 0 && business
+          ? 'Business not found in top local results for this search. That usually means low visibility for this term.'
+          : null,
     })
   } catch (e: unknown) {
     return NextResponse.json({ error: String(e) || 'lookup failed' }, { status: 500 })

@@ -1,11 +1,4 @@
-import {
-  GlobeIcon,
-  CalendarClockIcon,
-  BotIcon,
-  StarIcon,
-  type LucideIcon,
-} from 'lucide-react'
-
+import { GlobeIcon, CalendarClockIcon, BotIcon, StarIcon, type LucideIcon } from 'lucide-react'
 
 export type FeatureVisual =
   | 'prerender'
@@ -26,7 +19,7 @@ export const features = {
   eyebrow: { icon: GlobeIcon, lead: 'Everything', emphasis: 'You Need' },
   title: 'Four Automated Products',
   description:
-    'Everything local businesses need to run online — websites, booking, AI chat, and reviews. All automated, all in one place.',
+    'Everything local businesses need to run online - websites, booking, AI chat, and reviews. All automated, all in one place.',
   items: [
     {
       visual: 'prerender',
@@ -56,23 +49,24 @@ export const features = {
   extras: [
     {
       icon: CalendarClockIcon,
-      title: 'Process automation audit',
+      title: 'Process Automation Audit',
       description: 'We review your current setup and show you exactly what to automate first.',
     },
     {
       icon: BotIcon,
-      title: 'Tool selection & integration',
+      title: 'Tool Selection & Integration',
       description: 'Pick the right tools and connect them so your systems work together.',
     },
     {
       icon: StarIcon,
-      title: 'Team training & documentation',
+      title: 'Team Training & Documentation',
       description: 'Hands-on guidance so your team can run and scale with confidence.',
     },
     {
       icon: GlobeIcon,
-      title: 'Ongoing optimization',
-      description: 'We stay — helping you automate operations, reduce manual work, and grow revenue.',
+      title: 'Ongoing Optimization',
+      description:
+        'We stay - helping you automate operations, reduce manual work, and grow revenue.',
     },
   ] satisfies { icon: LucideIcon; title: string; description: string }[],
 }

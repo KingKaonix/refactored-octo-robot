@@ -78,6 +78,51 @@ export interface EmailService {
     timeZone: string
     meetingUrl: string
   }): Promise<void>
+  sendProposal(lead: {
+    email: string
+    name: string
+    businessName: string
+    proposalId: string
+    depositAmount: number
+    totalAmount: number
+    clientSecret?: string
+    proposalUrl: string
+    expiresAt: string
+  }): Promise<void>
+  sendPaymentFailed(lead: {
+    email: string
+    name: string
+    businessName: string
+    proposalId: string
+    retryUrl: string
+    expiresAt: string
+  }): Promise<void>
+  sendPaymentTimeout(lead: {
+    email: string
+    name: string
+    businessName: string
+    proposalId: string
+  }): Promise<void>
+  sendOnboarding(lead: {
+    email: string
+    name: string
+    businessName: string
+    proposalId: string
+    services: string[]
+    deliveryOwner: string
+    kickoffUrl: string
+  }): Promise<void>
+  sendMonthlySnapshotCard(lead: {
+    email: string
+    name: string
+    businessName: string
+    period: string
+    keyword: string
+    change: number
+    startingPosition: number
+    currentPosition: number
+    cardUrl: string
+  }): Promise<void>
 }
 
 function getProvider(): EmailProvider {
@@ -187,7 +232,7 @@ function getTopFindings(auditFindings: Record<string, unknown> | null): string[]
       .filter((finding): finding is string => typeof finding === 'string')
       .slice(0, 3)
   const entries = Object.entries(auditFindings).filter(([, value]) => typeof value === 'number')
-  return entries.slice(0, 3).map(([key, value]) => `${key}: ${String(value)}`)
+  return entries.slice(0, 3).map(([key, value]) => key + ': ' + String(value))
 }
 
 function formatDateTime(dateStr: string, timeZone: string): string {
@@ -493,6 +538,184 @@ const emailService: EmailService = {
       '<p>If this new time doesn\'t work, you can reschedule here: <a href="' +
       escapeHtml(process.env.CALCOM_URL || 'https://cal.com/kaosnet') +
       '">Reschedule</a></p>'
+
+    const html = getBaseTemplate(
+      content,
+      (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe',
+    )
+    await sendEmail(lead.email, subject, html)
+  },
+
+  async sendProposal(lead) {
+    const subject = 'Your Custom SEO Proposal - ' + lead.proposalId
+    const depositFormatted = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(lead.depositAmount)
+    const totalFormatted = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    }).format(lead.totalAmount)
+    const expiresFormatted = new Date(lead.expiresAt).toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+    const content =
+      '<p>Hi ' +
+      escapeHtml(lead.name) +
+      ',</p>' +
+      "<p>Thank you for the discovery call! Based on our conversation, we've prepared a custom proposal for <strong>" +
+      escapeHtml(lead.businessName) +
+      '</strong>.</p>' +
+      '<p><strong>Proposal:</strong> ' +
+      lead.proposalId +
+      '</p>' +
+      '<p><strong>Total Investment:</strong> ' +
+      totalFormatted +
+      ' (50% deposit: ' +
+      depositFormatted +
+      ')</p>' +
+      '<p><strong>Expires:</strong> ' +
+      expiresFormatted +
+      '</p>' +
+      '<p>The proposal includes scope of work, deliverables with acceptance criteria, timeline, pricing, and terms. You can review and sign electronically via the link below.</p>' +
+      '<p style="text-align: center; margin: 24px 0;">' +
+      '<a href="' +
+      lead.proposalUrl +
+      '" style="display: inline-block; background: #1e3a5f; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600;">Review & Sign Proposal</a>' +
+      '</p>' +
+      "<p>Once signed, you'll be prompted to pay the 50% deposit securely via Stripe. If you have any questions, just reply to this email.</p>"
+
+    const html = getBaseTemplate(
+      content,
+      (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe',
+    )
+    await sendEmail(lead.email, subject, html)
+  },
+
+  async sendPaymentFailed(lead) {
+    const subject = 'Payment Failed - Action Required: ' + lead.proposalId
+    const expiresFormatted = new Date(lead.expiresAt).toLocaleDateString('en-US', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+    const content =
+      '<p>Hi ' +
+      escapeHtml(lead.name) +
+      ',</p>' +
+      '<p>We were unable to process the deposit payment for your proposal <strong>' +
+      lead.proposalId +
+      '</strong>.</p>' +
+      '<p><strong>Proposal expires:</strong> ' +
+      expiresFormatted +
+      '</p>' +
+      '<p>Please use the link below to retry the payment. The proposal will be held for 48 hours from the initial attempt.</p>' +
+      '<p style="text-align: center; margin: 24px 0;">' +
+      '<a href="' +
+      lead.retryUrl +
+      '" style="display: inline-block; background: #dc2626; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600;">Retry Payment</a>' +
+      '</p>' +
+      "<p>If you continue to experience issues, please contact us and we'll send a manual payment link.</p>"
+
+    const html = getBaseTemplate(
+      content,
+      (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe',
+    )
+    await sendEmail(lead.email, subject, html)
+  },
+
+  async sendPaymentTimeout(lead) {
+    const subject = 'Proposal Expired - Payment Timeout: ' + lead.proposalId
+    const content =
+      '<p>Hi ' +
+      escapeHtml(lead.name) +
+      ',</p>' +
+      '<p>Your proposal <strong>' +
+      lead.proposalId +
+      '</strong> has expired due to payment timeout.</p>' +
+      '<p>The 48-hour payment window has elapsed without successful deposit payment. The proposal is now closed.</p>' +
+      "<p>If you'd like to proceed, please contact us and we can generate a new proposal.</p>"
+
+    const html = getBaseTemplate(
+      content,
+      (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe',
+    )
+    await sendEmail(lead.email, subject, html)
+  },
+
+  async sendOnboarding(lead) {
+    const subject = 'Welcome to Kaos Digital - Onboarding for ' + lead.proposalId
+    const servicesList = lead.services
+      .map(function (s) {
+        return '<li>' + escapeHtml(s) + '</li>'
+      })
+      .join('')
+    const content =
+      '<p>Hi ' +
+      escapeHtml(lead.name) +
+      ',</p>' +
+      '<p>Congratulations! Your deposit has been confirmed for proposal <strong>' +
+      lead.proposalId +
+      '</strong>. Welcome to Kaos Digital!</p>' +
+      '<p><strong>Services Purchased:</strong></p>' +
+      '<ul>' +
+      servicesList +
+      '</ul>' +
+      '<p><strong>Your Delivery Owner:</strong> ' +
+      escapeHtml(lead.deliveryOwner) +
+      '</p>' +
+      '<p>They will be your primary point of contact throughout the project. Please schedule your kickoff call using the link below.</p>' +
+      '<p style="text-align: center; margin: 24px 0;">' +
+      '<a href="' +
+      lead.kickoffUrl +
+      '" style="display: inline-block; background: #1e3a5f; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600;">Schedule Kickoff Call</a>' +
+      '</p>' +
+      '<p>Next steps:\n      <ol>\n        <li>Schedule kickoff call (45 min)</li>\n        <li>Share any access credentials (Google Analytics, GBP, CMS)</li>\n        <li>Delivery owner will send detailed project plan within 24 hours</li>\n      </ol></p>'
+
+    const html = getBaseTemplate(
+      content,
+      (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000') + '/unsubscribe',
+    )
+    await sendEmail(lead.email, subject, html)
+  },
+
+  async sendMonthlySnapshotCard(lead) {
+    const subject = 'Your Monthly SEO Snapshot - ' + lead.period
+    const changeFormatted = lead.change > 0 ? '+' + lead.change : String(lead.change)
+    const changeColor = lead.change > 0 ? '#16a34a' : '#dc2626'
+    const content =
+      '<p>Hi ' +
+      escapeHtml(lead.name) +
+      ',</p>' +
+      '<p>Your monthly SEO snapshot for <strong>' +
+      escapeHtml(lead.businessName) +
+      '</strong> is ready!</p>' +
+      '<p><strong>Period:</strong> ' +
+      lead.period +
+      '</p>' +
+      '<p><strong>Keyword:</strong> ' +
+      escapeHtml(lead.keyword) +
+      '</p>' +
+      '<p><strong>Position Change:</strong> <span style="color: ' +
+      changeColor +
+      '; font-weight: 600;">' +
+      changeFormatted +
+      ' spots</span> (from #' +
+      lead.startingPosition +
+      ' to #' +
+      lead.currentPosition +
+      ')</p>' +
+      '<p style="text-align: center; margin: 24px 0;">' +
+      '<a href="' +
+      lead.cardUrl +
+      '" style="display: inline-block; background: #1e3a5f; color: white; padding: 14px 28px; border-radius: 4px; text-decoration: none; font-weight: 600;">View & Share Your Result Card</a>' +
+      '</p>' +
+      '<p>Your shareable result card shows your improvement visually. Share it on social media or with your network to showcase your SEO progress!</p>' +
+      '<p>The card includes your business name, county, keyword, position change, and our branding.</p>'
 
     const html = getBaseTemplate(
       content,

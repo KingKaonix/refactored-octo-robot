@@ -1,11 +1,11 @@
 ---
-title: "E01: Lead-Gen Flywheel"
+title: 'E01: Lead-Gen Flywheel'
 template: prd-epic
-label: "Epic PRD"
+label: 'Epic PRD'
 version: 1.2.0
 status: in-progress
-created: "2026-12-07"
-updated: "2026-12-07"
+created: '2026-12-07'
+updated: '2026-12-07'
 type: epic
 ---
 
@@ -23,6 +23,7 @@ type: epic
 **Epic objective:** Build the complete lead-gen flywheel — public county SEO rankings widget that captures leads, enriches them, generates automated audit reports, nurtures via email sequence, schedules discovery calls, and converts to signed proposals.
 
 **Owned capabilities (from parent):**
+
 - **CAP-1** — County Rankings Widget (public search, shareable result cards)
 - **CAP-2** — Lead Capture & Enrichment (form, auto-enrichment from GBP/website)
 - **CAP-3** — Automated SEO Audit Report (technical, on-page, local, competitive)
@@ -31,12 +32,14 @@ type: epic
 - **CAP-6 (core)** — Service Catalog & Proposals (pricing, scope, e-sign)
 
 **OKRs this epic moves (target bands for MVP):**
+
 - **OKR-1** — Leads captured: 50/mo (Passable) — measured by lead capture form submissions
 - **OKR-2** — Lead-to-booked-call: 15% (Passable) — measured by scheduled appointments / leads
 - **OKR-3** — Booked-call-to-paid: 20% (Passable) — measured by signed proposals / booked calls
 - **OKR-6** — Audit delivery time: <4 hrs (Passable) — measured by timestamp diff (lead capture → report ready)
 
 **Binding invariants (cited from parent verbatim):**
+
 - **INV-1 — County data isolation:** IF a business is searched, THEN the system shall return rankings only for the configured target county(ies), never national or adjacent counties.
 - **INV-2 — Lead ownership:** IF a lead is captured, THEN the lead record shall be immutable and owned by the capturing agent/agency; no cross-contamination between future white-label tenants.
 - **INV-3 — Report accuracy:** IF an audit report is generated, THEN every claim in it shall be traceable to a live data source (crawl, API, GBP) with timestamp.
@@ -45,6 +48,7 @@ type: epic
 - **INV-6 — Word-of-mouth mechanic:** IF a business completes a ranking cycle, THEN they shall receive a shareable, branded result card (image + link) — no login required to view.
 
 **Out of scope for this epic (deferred to E02/E03):**
+
 - Full client portal (magic-link auth, dashboard, tasks, invoices) — E02
 - Web design service delivery project management — E02
 - Contractor work order system — E02
@@ -53,23 +57,27 @@ type: epic
 
 ## Invariants
 
-*All binding invariants are inherited from parent PRD. No additional local invariants for this epic.*
+_All binding invariants are inherited from parent PRD. No additional local invariants for this epic._
 
 ## Journeys and flows
 
 ### E01-UJ-1 — "Curious Owner Discovers Their Ranking"
-> *Persona: Sarah, owns 12-person HVAC company. Heard from a peer "check your ranking."*
+
+> _Persona: Sarah, owns 12-person HVAC company. Heard from a peer "check your ranking."_
+
 1. **Starts:** Visits `county-rankings.com` on mobile, searches "HVAC [County]"
 2. **Sees:** Her business at position 14/47 for "AC repair [County]" — top competitor at #2. Load <2s, no JS required for core view. (E01-REQ-01, E01-REQ-02)
 3. **Acts:** Clicks "Get my free audit" → fills lead form (name, email, phone, business name, website). Form pre-fills from GBP if matched. (E01-REQ-03, E01-REQ-04, E01-REQ-05)
 4. **Receives:** Instant "Audit started" confirmation on screen + email #1: "Here's what we're checking" (audit scope, timeline, what data sources). (E01-REQ-06, E01-REQ-07)
-4. **Value moment:** Sees her exact position vs. competitors in <10 seconds, zero friction to request audit.
-5. **Resolution:** Lead captured, enrichment queued, audit generation triggered. (E01-REQ-08, E01-REQ-09)
+5. **Value moment:** Sees her exact position vs. competitors in <10 seconds, zero friction to request audit.
+6. **Resolution:** Lead captured, enrichment queued, audit generation triggered. (E01-REQ-08, E01-REQ-09)
 
 **Alternate flow:** Business not in GBP index → manual entry allowed, enrichment runs on website URL only. (E01-REQ-10)
 
 ### E01-UJ-2 — "Lead Receives Automated Audit Report"
-> *Persona: Mike, plumbing owner. Submitted form, waiting for audit.*
+
+> _Persona: Mike, plumbing owner. Submitted form, waiting for audit._
+
 1. **Starts:** Lead captured, enrichment complete (GBP data, website meta, tech stack fetched). (E01-REQ-11)
 2. **System:** Audit engine runs — technical crawl, on-page analysis, local signals (GBP, citations), competitor gap analysis for top 5 keywords. (E01-REQ-12, E01-REQ-13)
 3. **Delivers:** Report ready <4 hrs → email with PDF (12 pages: exec summary 1, technical 3, on-page 3, local 2, competitive 2, action plan 1) + portal link (Cal.com + PDF for MVP). (E01-REQ-14, E01-REQ-15, E01-REQ-16)
@@ -79,7 +87,9 @@ type: epic
 **Alternate flow:** Audit fails (API timeout, crawl blocked) → email "Your audit is taking longer, we'll have it by EOD" + manual fallback trigger. (E01-REQ-18)
 
 ### E01-UJ-3 — "Nurture Sequence Drives Booking"
-> *Persona: Mike (from UJ-2), got audit, unsure if worth paying.*
+
+> _Persona: Mike (from UJ-2), got audit, unsure if worth paying._
+
 1. **Starts:** Day 0 — audit delivered, nurture email #1 sent (audit scope recap). (E01-REQ-19)
 2. **Day 2:** Email #2 — "3 quick wins you can do today" (specific to their audit: fix title tags, add GBP photos, claim citation). Includes case study of similar business. (E01-REQ-20)
 3. **Day 5:** Email #3 — "Book a 15-min call to walk through your report" → embedded Cal.com scheduler. (E01-REQ-21, E01-REQ-22)
@@ -90,7 +100,9 @@ type: epic
 **Alternate flow:** No booking by Day 10 → Email #4: case study deep-dive. Day 14 → Email #5: "Last chance this month" with limited-offer framing. Opt-out at any point stops sequence. (E01-REQ-26, E01-REQ-27)
 
 ### E01-UJ-4 — "Proposal to Paid Client"
-> *Persona: Mike, booked call, ready to decide.*
+
+> _Persona: Mike, booked call, ready to decide._
+
 1. **Starts:** Discovery call completes → needs documented, service selected (Audit $497, Optimization $1,500/mo, Web Design $3,500, Local Listings $297/mo). (E01-REQ-28)
 2. **System:** Proposal generated from catalog — scope, deliverables, timeline, price, terms. E-sign via DocuSign/HelloSign (or PDF reply for MVP). (E01-REQ-29, E01-REQ-30)
 3. **Acts:** Signs proposal + pays 50% deposit (Stripe). Lead status = "Client", client record created. (E01-REQ-31, E01-REQ-32)
@@ -98,7 +110,9 @@ type: epic
 5. **Resolution:** Onboarding email sent, service delivery kicks off (E02 territory). (E01-REQ-33)
 
 ### E01-UJ-5 — "Shareable Result Card Drives Word-of-Mouth"
-> *Persona: Sarah (from UJ-1), 3 months in, ranking improved.*
+
+> _Persona: Sarah (from UJ-1), 3 months in, ranking improved._
+
 1. **Starts:** Monthly ranking snapshot generated — moved from #14 to #6 for "AC repair [County]". (E01-REQ-34)
 2. **System:** Generates branded shareable card (PNG + unique URL) — "We jumped 8 spots in 90 days" with logo, county badge, timestamp. No auth to view. (E01-REQ-35, E01-REQ-36)
 3. **Acts:** Sarah posts card in local FB business group. Peer messages "how'd you do that?" → Sarah sends link. (E01-REQ-37)
@@ -106,6 +120,7 @@ type: epic
 5. **Resolution:** Referral traffic attributed via UTM on card URL. Lead status for peer = "Referred". (E01-REQ-38)
 
 **Journey flowchart:**
+
 ```mermaid
 flowchart TD
     A[Search Ranking] --> B[See Position]
@@ -195,20 +210,21 @@ flowchart TD
 
 ## Rules, edge cases and failure modes
 
-| Case | System Response |
-|------|-----------------|
-| Search query returns zero matches | Show "No ranking data yet — be the first to track [category] in [County]" with CTA to join waitlist |
-| Business claims existing lead | Verify ownership via email/phone OTP; merge data; re-run audit if stale |
-| Lead submits form twice (double-click) | Idempotency key on form submit; second submit returns same lead ID, no duplicate emails |
-| Audit report exceeds 12 pages | Hard cap at 12 pages; overflow findings move to "Additional Observations" appendix (not emailed, portal only) |
-| Cal.com fully booked (no slots) | Show "Next available: [date]" with "Request earlier" button that alerts admin |
-| Stripe webhook duplicate charge | Idempotency key on payment intent; refund duplicate automatically, notify admin |
-| Competitor not in county index | Exclude from competitive gap; note "Insufficient data for [competitor]" in report |
-| Keyword volume = 0 (no search data) | Flag as "Low volume — consider broader term"; still show position if ranking exists |
-| Mobile viewport <375px | Rankings widget stacks vertically; form fields full-width; CTA sticky bottom |
-| Concurrent audit jobs >10 | Queue with priority: paid clients first, then leads by capture time; show queue position in admin |
+| Case                                   | System Response                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Search query returns zero matches      | Show "No ranking data yet — be the first to track [category] in [County]" with CTA to join waitlist           |
+| Business claims existing lead          | Verify ownership via email/phone OTP; merge data; re-run audit if stale                                       |
+| Lead submits form twice (double-click) | Idempotency key on form submit; second submit returns same lead ID, no duplicate emails                       |
+| Audit report exceeds 12 pages          | Hard cap at 12 pages; overflow findings move to "Additional Observations" appendix (not emailed, portal only) |
+| Cal.com fully booked (no slots)        | Show "Next available: [date]" with "Request earlier" button that alerts admin                                 |
+| Stripe webhook duplicate charge        | Idempotency key on payment intent; refund duplicate automatically, notify admin                               |
+| Competitor not in county index         | Exclude from competitive gap; note "Insufficient data for [competitor]" in report                             |
+| Keyword volume = 0 (no search data)    | Flag as "Low volume — consider broader term"; still show position if ranking exists                           |
+| Mobile viewport <375px                 | Rankings widget stacks vertically; form fields full-width; CTA sticky bottom                                  |
+| Concurrent audit jobs >10              | Queue with priority: paid clients first, then leads by capture time; show queue position in admin             |
 
 **State diagram (Lead lifecycle):**
+
 ```mermaid
 stateDiagram-v2
     [*] --> New : Form submit
@@ -229,14 +245,15 @@ stateDiagram-v2
 
 ## Instrumentation
 
-| OKR | Measurement Requirement | Where Read | By Whom |
-|-----|------------------------|------------|---------|
-| OKR-1 (Leads 50/mo) | **E01-REQ-53 (OKR-1) — Lead capture count:** The system shall increment a daily counter on each successful lead form submission, exposed via /admin/metrics endpoint. | Admin dashboard, daily cron | Founder, weekly |
-| OKR-2 (Lead→Call 15%) | **E01-REQ-54 (OKR-2) — Booking conversion:** The system shall track lead_id → appointment_id linkage and compute conversion rate daily. | Admin dashboard, weekly report | Founder, weekly |
-| OKR-3 (Call→Paid 20%) | **E01-REQ-55 (OKR-3) — Proposal close rate:** The system shall track proposal_id → deposit_paid timestamp and compute close rate daily. | Admin dashboard, weekly report | Founder, weekly |
-| OKR-6 (Audit <4hrs) | **E01-REQ-56 (OKR-6) — Audit latency:** The system shall record lead_created_at and report_ready_at for every lead; p50, p90, p99 latencies exposed via /admin/metrics. | Admin dashboard, daily alert if p90 >4hrs | Technical lead, daily |
+| OKR                   | Measurement Requirement                                                                                                                                                 | Where Read                                | By Whom               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | --------------------- |
+| OKR-1 (Leads 50/mo)   | **E01-REQ-53 (OKR-1) — Lead capture count:** The system shall increment a daily counter on each successful lead form submission, exposed via /admin/metrics endpoint.   | Admin dashboard, daily cron               | Founder, weekly       |
+| OKR-2 (Lead→Call 15%) | **E01-REQ-54 (OKR-2) — Booking conversion:** The system shall track lead_id → appointment_id linkage and compute conversion rate daily.                                 | Admin dashboard, weekly report            | Founder, weekly       |
+| OKR-3 (Call→Paid 20%) | **E01-REQ-55 (OKR-3) — Proposal close rate:** The system shall track proposal_id → deposit_paid timestamp and compute close rate daily.                                 | Admin dashboard, weekly report            | Founder, weekly       |
+| OKR-6 (Audit <4hrs)   | **E01-REQ-56 (OKR-6) — Audit latency:** The system shall record lead_created_at and report_ready_at for every lead; p50, p90, p99 latencies exposed via /admin/metrics. | Admin dashboard, daily alert if p90 >4hrs | Technical lead, daily |
 
 **Events emitted (for analytics/BI):**
+
 - `lead.captured` — {lead_id, source, county, category, timestamp}
 - `lead.enriched` — {lead_id, gbp_matched, website_crawled, tech_stack_detected, duration_ms}
 - `audit.generated` — {lead_id, pages_crawled, keywords_analyzed, competitors_compared, duration_ms, success}
@@ -251,17 +268,18 @@ stateDiagram-v2
 
 ## Seams
 
-| Other Side | What E01 Needs / Offers | Owner | Unavailable Behavior |
-|------------|------------------------|-------|---------------------|
-| **Google Business Profile API** | Needs: Business location, categories, reviews, photos, hours, service area. Offers: Enriched lead data. | Google | Use cached data (≤7 days); flag report with staleness notice (E01-REQ-40) |
-| **SEO Data API (DataForSEO/Semrush/Ahrefs)** | Needs: Keyword volumes, SERP positions, competitor rankings, backlink profiles. Offers: Audit engine data. | Vendor | Retry with backoff (E01-REQ-39); cache 24h; alert if stale >6h |
-| **Cal.com / Calendly** | Needs: Availability slots, booking confirmation, webhook on book/cancel. Offers: Scheduled appointments. | Vendor | Poll API every 10 min (E01-REQ-43); manual fallback for booking |
-| **Email Provider (Resend/SendGrid/Postmark)** | Needs: Transactional send, open/click tracking, bounce/webhook. Offers: Nurture sequence delivery. | Vendor | Queue locally; retry 3x; hard bounce pauses sequence (E01-REQ-42) |
-| **Stripe** | Needs: Payment intent, deposit collection, webhook on success/failure. Offers: Revenue, client conversion signal. | Stripe | Hold proposal 48h (E01-REQ-44); manual payment link fallback |
-| **E02 (Client Portal / Service Delivery)** | Needs: Client record, service details, contract. Offers: Lead→Client conversion, proposal data. | E02 team | MVP: PDF email + Cal.com link; E02 portal replaces at v1 |
-| **E03 (White-label / Multi-county)** | Needs: Tenant config, county list, branding. Offers: Lead ownership isolation (INV-2). | E03 team | E01 single-tenant; tenancy fields nullable, enforced at app layer |
+| Other Side                                    | What E01 Needs / Offers                                                                                           | Owner    | Unavailable Behavior                                                      |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------- |
+| **Google Business Profile API**               | Needs: Business location, categories, reviews, photos, hours, service area. Offers: Enriched lead data.           | Google   | Use cached data (≤7 days); flag report with staleness notice (E01-REQ-40) |
+| **SEO Data API (DataForSEO/Semrush/Ahrefs)**  | Needs: Keyword volumes, SERP positions, competitor rankings, backlink profiles. Offers: Audit engine data.        | Vendor   | Retry with backoff (E01-REQ-39); cache 24h; alert if stale >6h            |
+| **Cal.com / Calendly**                        | Needs: Availability slots, booking confirmation, webhook on book/cancel. Offers: Scheduled appointments.          | Vendor   | Poll API every 10 min (E01-REQ-43); manual fallback for booking           |
+| **Email Provider (Resend/SendGrid/Postmark)** | Needs: Transactional send, open/click tracking, bounce/webhook. Offers: Nurture sequence delivery.                | Vendor   | Queue locally; retry 3x; hard bounce pauses sequence (E01-REQ-42)         |
+| **Stripe**                                    | Needs: Payment intent, deposit collection, webhook on success/failure. Offers: Revenue, client conversion signal. | Stripe   | Hold proposal 48h (E01-REQ-44); manual payment link fallback              |
+| **E02 (Client Portal / Service Delivery)**    | Needs: Client record, service details, contract. Offers: Lead→Client conversion, proposal data.                   | E02 team | MVP: PDF email + Cal.com link; E02 portal replaces at v1                  |
+| **E03 (White-label / Multi-county)**          | Needs: Tenant config, county list, branding. Offers: Lead ownership isolation (INV-2).                            | E03 team | E01 single-tenant; tenancy fields nullable, enforced at app layer         |
 
 **Sequence (Lead → Audit → Report → Nurture → Book):**
+
 ```mermaid
 sequenceDiagram
     participant User
@@ -293,7 +311,7 @@ sequenceDiagram
 
 ## Product specifics
 
-*No AI model decisions, consumer branding, developer adoption, or embedded/hardware specifics for this epic. The rankings widget is a consumer-facing branded product — tone and IA covered in Journeys (mobile-first, sub-2s, no-JS core).*
+_No AI model decisions, consumer branding, developer adoption, or embedded/hardware specifics for this epic. The rankings widget is a consumer-facing branded product — tone and IA covered in Journeys (mobile-first, sub-2s, no-JS core)._
 
 ## Changes to the parent
 
@@ -301,96 +319,96 @@ sequenceDiagram
 
 ## Chunky story slice map
 
-| Story | Outcome | Journeys Delivered | REQs Covered |
-|-------|---------|-------------------|--------------|
-| **S1: Rankings Widget & Lead Capture** | Public widget loads <2s, returns county rankings, captures validated leads with GBP pre-fill | E01-UJ-1 | E01-REQ-01 to E01-REQ-10, E01-REQ-47, E01-REQ-48, E01-REQ-53 (OKR-1) |
-| **S2: Enrichment Pipeline** | GBP data, website meta, tech stack fetched and attached to lead within 2 min of capture | E01-UJ-1 (end), E01-UJ-2 (start) | E01-REQ-08, E01-REQ-09, E01-REQ-11, E01-REQ-40 |
-| **S3: Automated Audit Engine** | Crawls site, analyzes technical/on-page/local/competitive, produces structured findings <4 hrs | E01-UJ-2 | E01-REQ-12, E01-REQ-13, E01-REQ-14, E01-REQ-18, E01-REQ-39, E01-REQ-41, E01-REQ-49, E01-REQ-56 (OKR-6) |
-| **S4: Audit Report Generation & Delivery** | 12-page PDF + email delivery with portal link, exact section structure | E01-UJ-2 | E01-REQ-15, E01-REQ-16, E01-REQ-17, E01-REQ-49 |
-| **S5: Nurture Sequence (Days 0-14)** | 5-email sequence with dynamic content from audit, opt-out compliant, Cal.com CTA | E01-UJ-3 | E01-REQ-19 to E01-REQ-27, E01-REQ-42, E01-REQ-46, E01-REQ-50 |
-| **S6: Scheduling Integration** | Embedded Cal.com with timezone detection, booking confirmation, agent notification | E01-UJ-3, E01-UJ-4 | E01-REQ-21, E01-REQ-22, E01-REQ-23, E01-REQ-43 |
-| **S7: Service Catalog & Proposals** | 4 services defined, proposal generator with e-sign, deposit collection via Stripe | E01-UJ-4 | E01-REQ-28 to E01-REQ-33, E01-REQ-44, E01-REQ-51 |
-| **S8: Monthly Snapshots & Shareable Cards** | Monthly ranking snapshot → branded PNG card + public URL with UTM, emailed to client | E01-UJ-5 | E01-REQ-34 to E01-REQ-38, E01-REQ-52 |
-| **S9: Admin Dashboard & Metrics** | Lead list, status, pipeline value, OKR metrics (leads, conversion, latency), alerts | All (observability) | E01-REQ-53 to E01-REQ-56, E01-REQ-45 |
+| Story                                       | Outcome                                                                                        | Journeys Delivered               | REQs Covered                                                                                           |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **S1: Rankings Widget & Lead Capture**      | Public widget loads <2s, returns county rankings, captures validated leads with GBP pre-fill   | E01-UJ-1                         | E01-REQ-01 to E01-REQ-10, E01-REQ-47, E01-REQ-48, E01-REQ-53 (OKR-1)                                   |
+| **S2: Enrichment Pipeline**                 | GBP data, website meta, tech stack fetched and attached to lead within 2 min of capture        | E01-UJ-1 (end), E01-UJ-2 (start) | E01-REQ-08, E01-REQ-09, E01-REQ-11, E01-REQ-40                                                         |
+| **S3: Automated Audit Engine**              | Crawls site, analyzes technical/on-page/local/competitive, produces structured findings <4 hrs | E01-UJ-2                         | E01-REQ-12, E01-REQ-13, E01-REQ-14, E01-REQ-18, E01-REQ-39, E01-REQ-41, E01-REQ-49, E01-REQ-56 (OKR-6) |
+| **S4: Audit Report Generation & Delivery**  | 12-page PDF + email delivery with portal link, exact section structure                         | E01-UJ-2                         | E01-REQ-15, E01-REQ-16, E01-REQ-17, E01-REQ-49                                                         |
+| **S5: Nurture Sequence (Days 0-14)**        | 5-email sequence with dynamic content from audit, opt-out compliant, Cal.com CTA               | E01-UJ-3                         | E01-REQ-19 to E01-REQ-27, E01-REQ-42, E01-REQ-46, E01-REQ-50                                           |
+| **S6: Scheduling Integration**              | Embedded Cal.com with timezone detection, booking confirmation, agent notification             | E01-UJ-3, E01-UJ-4               | E01-REQ-21, E01-REQ-22, E01-REQ-23, E01-REQ-43                                                         |
+| **S7: Service Catalog & Proposals**         | 4 services defined, proposal generator with e-sign, deposit collection via Stripe              | E01-UJ-4                         | E01-REQ-28 to E01-REQ-33, E01-REQ-44, E01-REQ-51                                                       |
+| **S8: Monthly Snapshots & Shareable Cards** | Monthly ranking snapshot → branded PNG card + public URL with UTM, emailed to client           | E01-UJ-5                         | E01-REQ-34 to E01-REQ-38, E01-REQ-52                                                                   |
+| **S9: Admin Dashboard & Metrics**           | Lead list, status, pipeline value, OKR metrics (leads, conversion, latency), alerts            | All (observability)              | E01-REQ-53 to E01-REQ-56, E01-REQ-45                                                                   |
 
 ### 100% REQ Coverage Matrix
 
-| REQ ID | Story | OKR Tag | INV Tag |
-|--------|-------|---------|---------|
-| E01-REQ-01 | S1 | — | — |
-| E01-REQ-02 | S1 | — | — |
-| E01-REQ-03 | S1 | — | — |
-| E01-REQ-04 | S1 | — | — |
-| E01-REQ-05 | S1 | — | INV-2 |
-| E01-REQ-06 | S1 | — | — |
-| E01-REQ-07 | S1 | — | — |
-| E01-REQ-08 | S2 | — | — |
-| E01-REQ-09 | S2 | — | — |
-| E01-REQ-10 | S2 | — | — |
-| E01-REQ-11 | S2 | — | — |
-| E01-REQ-12 | S3 | — | — |
-| E01-REQ-13 | S3 | — | — |
-| E01-REQ-14 | S3 | OKR-6 | — |
-| E01-REQ-15 | S4 | — | — |
-| E01-REQ-16 | S4 | — | — |
-| E01-REQ-17 | S4 | — | — |
-| E01-REQ-18 | S3 | — | — |
-| E01-REQ-19 | S5 | — | — |
-| E01-REQ-20 | S5 | — | — |
-| E01-REQ-21 | S5 | — | — |
-| E01-REQ-22 | S6 | — | — |
-| E01-REQ-23 | S6 | — | — |
-| E01-REQ-24 | S7 | — | — |
-| E01-REQ-25 | S7 | — | — |
-| E01-REQ-26 | S5 | — | — |
-| E01-REQ-27 | S5 | — | INV-4 |
-| E01-REQ-28 | S7 | — | — |
-| E01-REQ-29 | S7 | — | — |
-| E01-REQ-30 | S7 | — | INV-5 |
-| E01-REQ-31 | S7 | — | — |
-| E01-REQ-32 | S7 | — | INV-2 |
-| E01-REQ-33 | S7 | — | — |
-| E01-REQ-34 | S8 | — | — |
-| E01-REQ-35 | S8 | — | INV-6 |
-| E01-REQ-36 | S8 | — | INV-6 |
-| E01-REQ-37 | S8 | — | — |
-| E01-REQ-38 | S8 | — | — |
-| E01-REQ-39 | S3 | — | — |
-| E01-REQ-40 | S2 | — | — |
-| E01-REQ-41 | S3 | — | — |
-| E01-REQ-42 | S5 | — | — |
-| E01-REQ-43 | S6 | — | — |
-| E01-REQ-44 | S7 | — | — |
-| E01-REQ-45 | S9 | — | — |
-| E01-REQ-46 | S5 | — | INV-4 |
-| E01-REQ-47 | S1 | — | INV-1 |
-| E01-REQ-48 | S1 | — | INV-2 |
-| E01-REQ-49 | S3, S4 | — | INV-3 |
-| E01-REQ-50 | S5 | — | INV-4 |
-| E01-REQ-51 | S7 | — | INV-5 |
-| E01-REQ-52 | S8 | — | INV-6 |
-| E01-REQ-53 | S9 | OKR-1 | — |
-| E01-REQ-54 | S9 | OKR-2 | — |
-| E01-REQ-55 | S9 | OKR-3 | — |
-| E01-REQ-56 | S9 | OKR-6 | — |
+| REQ ID     | Story  | OKR Tag | INV Tag |
+| ---------- | ------ | ------- | ------- |
+| E01-REQ-01 | S1     | —       | —       |
+| E01-REQ-02 | S1     | —       | —       |
+| E01-REQ-03 | S1     | —       | —       |
+| E01-REQ-04 | S1     | —       | —       |
+| E01-REQ-05 | S1     | —       | INV-2   |
+| E01-REQ-06 | S1     | —       | —       |
+| E01-REQ-07 | S1     | —       | —       |
+| E01-REQ-08 | S2     | —       | —       |
+| E01-REQ-09 | S2     | —       | —       |
+| E01-REQ-10 | S2     | —       | —       |
+| E01-REQ-11 | S2     | —       | —       |
+| E01-REQ-12 | S3     | —       | —       |
+| E01-REQ-13 | S3     | —       | —       |
+| E01-REQ-14 | S3     | OKR-6   | —       |
+| E01-REQ-15 | S4     | —       | —       |
+| E01-REQ-16 | S4     | —       | —       |
+| E01-REQ-17 | S4     | —       | —       |
+| E01-REQ-18 | S3     | —       | —       |
+| E01-REQ-19 | S5     | —       | —       |
+| E01-REQ-20 | S5     | —       | —       |
+| E01-REQ-21 | S5     | —       | —       |
+| E01-REQ-22 | S6     | —       | —       |
+| E01-REQ-23 | S6     | —       | —       |
+| E01-REQ-24 | S7     | —       | —       |
+| E01-REQ-25 | S7     | —       | —       |
+| E01-REQ-26 | S5     | —       | —       |
+| E01-REQ-27 | S5     | —       | INV-4   |
+| E01-REQ-28 | S7     | —       | —       |
+| E01-REQ-29 | S7     | —       | —       |
+| E01-REQ-30 | S7     | —       | INV-5   |
+| E01-REQ-31 | S7     | —       | —       |
+| E01-REQ-32 | S7     | —       | INV-2   |
+| E01-REQ-33 | S7     | —       | —       |
+| E01-REQ-34 | S8     | —       | —       |
+| E01-REQ-35 | S8     | —       | INV-6   |
+| E01-REQ-36 | S8     | —       | INV-6   |
+| E01-REQ-37 | S8     | —       | —       |
+| E01-REQ-38 | S8     | —       | —       |
+| E01-REQ-39 | S3     | —       | —       |
+| E01-REQ-40 | S2     | —       | —       |
+| E01-REQ-41 | S3     | —       | —       |
+| E01-REQ-42 | S5     | —       | —       |
+| E01-REQ-43 | S6     | —       | —       |
+| E01-REQ-44 | S7     | —       | —       |
+| E01-REQ-45 | S9     | —       | —       |
+| E01-REQ-46 | S5     | —       | INV-4   |
+| E01-REQ-47 | S1     | —       | INV-1   |
+| E01-REQ-48 | S1     | —       | INV-2   |
+| E01-REQ-49 | S3, S4 | —       | INV-3   |
+| E01-REQ-50 | S5     | —       | INV-4   |
+| E01-REQ-51 | S7     | —       | INV-5   |
+| E01-REQ-52 | S8     | —       | INV-6   |
+| E01-REQ-53 | S9     | OKR-1   | —       |
+| E01-REQ-54 | S9     | OKR-2   | —       |
+| E01-REQ-55 | S9     | OKR-3   | —       |
+| E01-REQ-56 | S9     | OKR-6   | —       |
 
 **Coverage: 56/56 REQs mapped. All 4 OKR measurement REQs covered. All 6 binding INVs traced to implementing REQs.**
 
 ## Open questions
 
-| ID | Question | Owner | Needed By | Blocks |
-|----|----------|-------|-----------|--------|
-| E01-OQ-1 | Which SEO data API vendor (DataForSEO vs Semrush vs Ahrefs vs custom crawl)? | Technical lead | S3 start | E01-REQ-12, E01-REQ-13, E01-REQ-39 |
-| E01-OQ-2 | Email provider: Resend vs SendGrid vs Postmark? | Technical lead | S5 start | E01-REQ-06, E01-REQ-19, E01-REQ-42 |
-| E01-OQ-3 | Scheduling: Cal.com (self-hosted) vs Calendly (SaaS)? | Founder | S6 start | E01-REQ-22, E01-REQ-23, E01-REQ-43 |
-| E01-OQ-4 | E-sign: DocuSign vs HelloSign vs PDF-reply for MVP? | Founder | S7 start | E01-REQ-29 |
-| E01-OQ-5 | Stripe: credit card only or add ACH for deposits? | Founder | S7 start | E01-REQ-31, E01-REQ-44 |
-| E01-OQ-6 | Admin dashboard: build custom vs use Retool/Plane/Linear? | Technical lead | S9 start | E01-REQ-53 to E01-REQ-56 |
-| E01-OQ-7 | County boundary source: GBP address only or also website schema/serviceArea? | Technical lead | S1 start | E01-REQ-47 |
-| E01-OQ-8 (for E02) | Client portal auth: magic-link only or add password option? | Founder | E02 start | E01-REQ-25 (proposal delivery) |
-| E01-OQ-9 (for E02) | Contractor work order tool: build vs Linear vs Plane? | Founder | E02 start | E01-REQ-33 (onboarding kickoff) |
-| E01-OQ-10 (for E03) | White-label pricing: rev-share % vs flat fee vs per-lead? | Founder | E03 start | — |
+| ID                  | Question                                                                     | Owner          | Needed By | Blocks                             |
+| ------------------- | ---------------------------------------------------------------------------- | -------------- | --------- | ---------------------------------- |
+| E01-OQ-1            | Which SEO data API vendor (DataForSEO vs Semrush vs Ahrefs vs custom crawl)? | Technical lead | S3 start  | E01-REQ-12, E01-REQ-13, E01-REQ-39 |
+| E01-OQ-2            | Email provider: Resend vs SendGrid vs Postmark?                              | Technical lead | S5 start  | E01-REQ-06, E01-REQ-19, E01-REQ-42 |
+| E01-OQ-3            | Scheduling: Cal.com (self-hosted) vs Calendly (SaaS)?                        | Founder        | S6 start  | E01-REQ-22, E01-REQ-23, E01-REQ-43 |
+| E01-OQ-4            | E-sign: DocuSign vs HelloSign vs PDF-reply for MVP?                          | Founder        | S7 start  | E01-REQ-29                         |
+| E01-OQ-5            | Stripe: credit card only or add ACH for deposits?                            | Founder        | S7 start  | E01-REQ-31, E01-REQ-44             |
+| E01-OQ-6            | Admin dashboard: build custom vs use Retool/Plane/Linear?                    | Technical lead | S9 start  | E01-REQ-53 to E01-REQ-56           |
+| E01-OQ-7            | County boundary source: GBP address only or also website schema/serviceArea? | Technical lead | S1 start  | E01-REQ-47                         |
+| E01-OQ-8 (for E02)  | Client portal auth: magic-link only or add password option?                  | Founder        | E02 start | E01-REQ-25 (proposal delivery)     |
+| E01-OQ-9 (for E02)  | Contractor work order tool: build vs Linear vs Plane?                        | Founder        | E02 start | E01-REQ-33 (onboarding kickoff)    |
+| E01-OQ-10 (for E03) | White-label pricing: rev-share % vs flat fee vs per-lead?                    | Founder        | E03 start | —                                  |
 
 ---
 
-*This Epic PRD is ready for story slicing. Next step: create story tickets for S1–S9 with Sofia (bmad-agent-po) or hand off to bmad-build-auto for implementation.*
+_This Epic PRD is ready for story slicing. Next step: create story tickets for S1–S9 with Sofia (bmad-agent-po) or hand off to bmad-build-auto for implementation._

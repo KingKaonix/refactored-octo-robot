@@ -11,6 +11,11 @@ export type LeadStatus =
   | 'REPORT_DELIVERED'
   | 'NURTURING'
   | 'BOOKED'
+  | 'DISCOVERY_DONE'
+  | 'PROPOSAL_SENT'
+  | 'PROPOSAL_SIGNED'
+  | 'PAYMENT_PENDING'
+  | 'PAYMENT_FAILED'
   | 'LOST'
   | 'CLIENT'
   | 'OPTED_OUT'
@@ -346,4 +351,41 @@ export function findLeadsNeedingNurture(): Lead[] {
 export function getLeadsByStatus(): Record<string, number> {
   const rows = COUNT_LEADS_BY_STATUS.all() as Array<{ status: string; count: number }>
   return Object.fromEntries(rows.map((r) => [r.status, r.count]))
+}
+
+export type DuplicateLead = {
+  email: string
+  businessName: string
+  count: number
+  leadIds: string[]
+  firstCreatedAt: string
+  lastCreatedAt: string
+}
+
+const FIND_DUPLICATE_LEADS = db.prepare(`
+SELECT email, business_name, COUNT(*) as count, GROUP_CONCAT(id) as lead_ids, MIN(created_at) as first_created, MAX(created_at) as last_created
+FROM leads
+WHERE datetime(created_at) > datetime('now', '-30 days')
+GROUP BY email, business_name
+HAVING COUNT(*) > 1
+ORDER BY count DESC
+`)
+
+export function findDuplicateLeads(): DuplicateLead[] {
+  const rows = FIND_DUPLICATE_LEADS.all() as Array<{
+    email: string
+    business_name: string
+    count: number
+    lead_ids: string
+    first_created: string
+    last_created: string
+  }>
+  return rows.map((r) => ({
+    email: r.email,
+    businessName: r.business_name,
+    count: r.count,
+    leadIds: r.lead_ids.split(','),
+    firstCreatedAt: r.first_created,
+    lastCreatedAt: r.last_created,
+  }))
 }

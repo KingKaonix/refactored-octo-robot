@@ -7,7 +7,20 @@ type = "story"
 title = "Rankings Widget & Lead Capture"
 description = "Public county SEO rankings widget loads in <2s, returns position for top 20 keywords, captures validated leads with GBP pre-fill."
 verify = "On mobile, search 'HVAC [County]' returns position 14/47 in <2s with no JS required; submit form with GBP match pre-fills address/phone/website; lead record created with immutable form fields."
-covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-47", "E01-REQ-48"]
+covers = [
+  "E01-REQ-01",
+  "E01-REQ-02",
+  "E01-REQ-03",
+  "E01-REQ-04",
+  "E01-REQ-05",
+  "E01-REQ-06",
+  "E01-REQ-07",
+  "E01-REQ-08",
+  "E01-REQ-09",
+  "E01-REQ-10",
+  "E01-REQ-47",
+  "E01-REQ-48",
+]
 okrs = ["OKR-1"]
 invariants = ["INV-1", "INV-2"]
 after = []
@@ -35,7 +48,15 @@ type = "story"
 title = "Automated Audit Engine"
 description = "Crawls site (max 500 pages), analyzes technical/on-page/local/competitive, produces structured findings in <4 hours."
 verify = "Lead enriched → audit queued → crawls site, checks indexability/CWV/structured data/sitemap/robots/internal links/redirects; analyzes GBP completeness, citations, reviews, top 5 competitor keyword gaps; report ready <4 hrs for 90% of leads; API rate limits retry with backoff, crawl failures fall back to homepage-only analysis."
-covers = ["E01-REQ-12", "E01-REQ-13", "E01-REQ-14", "E01-REQ-18", "E01-REQ-39", "E01-REQ-41", "E01-REQ-49"]
+covers = [
+  "E01-REQ-12",
+  "E01-REQ-13",
+  "E01-REQ-14",
+  "E01-REQ-18",
+  "E01-REQ-39",
+  "E01-REQ-41",
+  "E01-REQ-49",
+]
 okrs = ["OKR-6"]
 invariants = ["INV-3"]
 after = [2]
@@ -63,7 +84,18 @@ type = "story"
 title = "Nurture Sequence (Days 0-14)"
 description = "5-email sequence with dynamic audit content, opt-out compliant, Cal.com CTA on Day 5."
 verify = "Day 0: audit scope recap + top 3 findings; Day 2: 3 quick wins from audit + case study; Day 5: 'Book 15-min call' CTA → Cal.com; Day 10: detailed case study; Day 14: limited-offer framing; opt-out link stops all emails within 5 min; hard bounce pauses sequence."
-covers = ["E01-REQ-19", "E01-REQ-20", "E01-REQ-21", "E01-REQ-22", "E01-REQ-23", "E01-REQ-26", "E01-REQ-27", "E01-REQ-42", "E01-REQ-46", "E01-REQ-50"]
+covers = [
+  "E01-REQ-19",
+  "E01-REQ-20",
+  "E01-REQ-21",
+  "E01-REQ-22",
+  "E01-REQ-23",
+  "E01-REQ-26",
+  "E01-REQ-27",
+  "E01-REQ-42",
+  "E01-REQ-46",
+  "E01-REQ-50",
+]
 okrs = ["OKR-2"]
 invariants = ["INV-4"]
 after = [4]
@@ -91,7 +123,18 @@ type = "story"
 title = "Service Catalog & Proposals"
 description = "4 services defined (Audit $497, Optimization $1,500/mo, Web Design $3,500, Local Listings $297/mo); proposal generator with e-sign; 50% deposit via Stripe."
 verify = "Discovery call done → proposal generated with scope/deliverables/timeline/price/terms; e-sign via DocuSign/HelloSign (PDF reply for MVP); 50% deposit via Stripe; client record created on payment; onboarding email sent with delivery kickoff link; proposal includes acceptance criteria per deliverable."
-covers = ["E01-REQ-24", "E01-REQ-25", "E01-REQ-28", "E01-REQ-29", "E01-REQ-30", "E01-REQ-31", "E01-REQ-32", "E01-REQ-33", "E01-REQ-44", "E01-REQ-51"]
+covers = [
+  "E01-REQ-24",
+  "E01-REQ-25",
+  "E01-REQ-28",
+  "E01-REQ-29",
+  "E01-REQ-30",
+  "E01-REQ-31",
+  "E01-REQ-32",
+  "E01-REQ-33",
+  "E01-REQ-44",
+  "E01-REQ-51",
+]
 okrs = ["OKR-3", "OKR-7"]
 invariants = ["INV-2", "INV-5"]
 after = [6]

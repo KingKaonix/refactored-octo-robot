@@ -1,15 +1,10 @@
-import {
-  BookOpenCheckIcon,
-  BotIcon,
-  HandshakeIcon,
-  type LucideIcon,
-} from 'lucide-react'
+import { BookOpenCheckIcon, BotIcon, HandshakeIcon, type LucideIcon } from 'lucide-react'
 
 export const agents = {
   eyebrow: { icon: HandshakeIcon, lead: 'Built For', emphasis: 'Local Business' },
-  title: 'Move Faster with Expert Guidance',
+  title: 'Move Faster With Expert Guidance',
   description:
-    "Most agencies sell you a website and disappear. We stay — helping you automate operations, reduce manual work, and grow revenue.",
+    'Most agencies sell you a website and disappear. We stay - helping you automate operations, reduce manual work, and grow revenue.',
   points: [
     {
       icon: BookOpenCheckIcon,
@@ -20,8 +15,7 @@ export const agents = {
     {
       icon: BotIcon,
       title: 'Tool Selection & Integration',
-      description:
-        'We pick the right tools and connect them so your systems work together.',
+      description: 'We pick the right tools and connect them so your systems work together.',
     },
     {
       icon: HandshakeIcon,

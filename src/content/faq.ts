@@ -2,7 +2,6 @@ import { MessageCircleQuestionMarkIcon } from 'lucide-react'
 
 export type Faq = { question: string; answer: string }
 
-// Plain strings, so the section and its FAQPage JSON-LD read one source. Backticks render as inline code.
 export const faq = {
   eyebrow: { icon: MessageCircleQuestionMarkIcon, lead: 'Questions', emphasis: 'Answered' },
   title: 'Questions & Answers',
@@ -15,7 +14,7 @@ export const faq = {
     {
       question: 'What does Kaos Digital do?',
       answer:
-        'We build and automate the systems local businesses need to run online — websites, booking, AI chat, and review management — all in one place.',
+        'We build and automate the systems local businesses need to run online - websites, booking, AI chat, and review management - all in one place.',
     },
     {
       question: 'Who is this for?',
@@ -25,7 +24,7 @@ export const faq = {
     {
       question: 'Do you just build a website and leave?',
       answer:
-        'No. We stay — helping you automate operations, reduce manual work, and grow revenue with hands-on consulting, training, and ongoing optimization.',
+        'No. We stay - helping you automate operations, reduce manual work, and grow revenue with hands-on consulting, training, and ongoing optimization.',
     },
     {
       question: 'What does the AI chatbot do?',
@@ -35,7 +34,7 @@ export const faq = {
     {
       question: 'How do I get started?',
       answer:
-        'Book a free consultation. We’ll audit your current setup and show you exactly what to automate first.',
+        "Book a free consultation. We'll audit your current setup and show you exactly what to automate first.",
     },
   ] satisfies Faq[],
 }

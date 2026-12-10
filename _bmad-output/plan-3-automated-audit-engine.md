@@ -42,15 +42,15 @@ deferred: []
 
 ## I/O & Edge-Case Matrix
 
-| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
-|----|----------|--------------|---------------------------|----------------|
-| E01-REQ-12 | TECHNICAL_AUDIT | Lead enriched, website URL | Crawl max 500 pages; analyze indexability, CWV, structured data, sitemap/robots, internal links, redirect chains | Crawl timeout >5min → analyze available data (homepage, sitemap, robots.txt) only; note limitations (E01-REQ-41) |
-| E01-REQ-13 | LOCAL_COMPETITIVE_AUDIT | Lead enriched, GBP data, keywords | Analyze GBP completeness (categories, photos, hours, posts, Q&A), citation consistency (top 50 dirs), review velocity/sentiment, top 5 competitor keyword gaps for county terms | Competitor not in county index → exclude from gap analysis; note "Insufficient data" |
-| E01-REQ-14 | AUDIT_LATENCY | Audit job started | Report ready <4 hours for ≥90% of leads (OKR-6) | API rate limit (429) → retry with exponential backoff, cache 24h, alert if stale >6h (E01-REQ-39) |
-| E01-REQ-18 | AUDIT_FAILURE | Audit exceeds 4hrs or fails | Send "still working" email with revised ETA; alert admin dashboard for manual intervention | Graceful degradation: partial results with notes |
-| E01-REQ-39 | API_RATE_LIMIT | SEO API returns 429 | Retry with exponential backoff (max 3), cache last successful data 24h, alert admin if cache stale >6h | Same as above |
-| E01-REQ-41 | CRAWL_BLOCKED | Crawl fails/times out | Analyze available data (homepage, sitemap, robots.txt); note limitations in Technical section | Partial audit with explicit limitations noted |
-| E01-REQ-49 | REPORT_TRACEABILITY | Audit report generated | Every quantitative finding includes source reference (API endpoint, crawl URL, GBP field, timestamp) | N/A - design requirement |
+| ID         | Scenario                | Input / State                     | Expected Output / Behavior                                                                                                                                                      | Error Handling                                                                                                   |
+| ---------- | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| E01-REQ-12 | TECHNICAL_AUDIT         | Lead enriched, website URL        | Crawl max 500 pages; analyze indexability, CWV, structured data, sitemap/robots, internal links, redirect chains                                                                | Crawl timeout >5min → analyze available data (homepage, sitemap, robots.txt) only; note limitations (E01-REQ-41) |
+| E01-REQ-13 | LOCAL_COMPETITIVE_AUDIT | Lead enriched, GBP data, keywords | Analyze GBP completeness (categories, photos, hours, posts, Q&A), citation consistency (top 50 dirs), review velocity/sentiment, top 5 competitor keyword gaps for county terms | Competitor not in county index → exclude from gap analysis; note "Insufficient data"                             |
+| E01-REQ-14 | AUDIT_LATENCY           | Audit job started                 | Report ready <4 hours for ≥90% of leads (OKR-6)                                                                                                                                 | API rate limit (429) → retry with exponential backoff, cache 24h, alert if stale >6h (E01-REQ-39)                |
+| E01-REQ-18 | AUDIT_FAILURE           | Audit exceeds 4hrs or fails       | Send "still working" email with revised ETA; alert admin dashboard for manual intervention                                                                                      | Graceful degradation: partial results with notes                                                                 |
+| E01-REQ-39 | API_RATE_LIMIT          | SEO API returns 429               | Retry with exponential backoff (max 3), cache last successful data 24h, alert admin if cache stale >6h                                                                          | Same as above                                                                                                    |
+| E01-REQ-41 | CRAWL_BLOCKED           | Crawl fails/times out             | Analyze available data (homepage, sitemap, robots.txt); note limitations in Technical section                                                                                   | Partial audit with explicit limitations noted                                                                    |
+| E01-REQ-49 | REPORT_TRACEABILITY     | Audit report generated            | Every quantitative finding includes source reference (API endpoint, crawl URL, GBP field, timestamp)                                                                            | N/A - design requirement                                                                                         |
 
 </intent-contract>
 
@@ -70,6 +70,7 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
+
 - [ ] `package.json` -- Add puppeteer for Core Web Vitals measurement
 - [ ] `src/lib/audit/types.ts` -- Define shared types (PageData, AuditFinding, TechnicalAudit, OnPageAudit, LocalAudit, CompetitiveAudit, FullAuditResult)
 - [ ] `src/lib/audit/crawler.ts` -- Implement crawler with BFS, max 500 pages, robots.txt respect, same-domain only, configurable depth
@@ -83,6 +84,7 @@ deferred: []
 - [ ] `vitest` -- Integration test: lead → enrichment → audit completes <4hrs with structured findings
 
 **Acceptance Criteria:**
+
 - E01-REQ-12: WHEN audit runs, the system shall crawl max 500 pages and analyze indexability, CWV, structured data, sitemap/robots, internal links, redirect chains
 - E01-REQ-13: WHEN audit runs, the system shall analyze GBP completeness, citation consistency (top 50 dirs), review velocity/sentiment, top 5 competitor keyword gaps for county terms
 - E01-REQ-14: WHEN audit job starts, the system shall complete report within 4 hours for ≥90% of leads
@@ -99,6 +101,7 @@ deferred: []
 **Completed:** Story 3 - Automated Audit Engine
 
 **Files Created:**
+
 - `src/lib/audit/types.ts` - Shared types for all audit modules
 - `src/lib/audit/crawler.ts` - Web crawler with BFS, max 500 pages, robots.txt respect, sitemap parsing
 - `src/lib/audit/technical.ts` - Technical SEO analyzer (indexability, CWV placeholder, structured data, sitemap, robots, internal links, redirects)
@@ -108,16 +111,19 @@ deferred: []
 - `src/lib/audit/engine.ts` - Main orchestrator coordinating all analyzers
 
 **Files Modified:**
+
 - `src/lib/audit-queue.ts` - Updated to call audit engine (needs update)
 - `package.json` - Added puppeteer and cheerio dependencies
 
 **Verification:**
+
 - `bun run typecheck` ✓
 - `bun run build` ✓
 - `bun run lint` - Only pre-existing warnings
 - `bun run test` - 2 pre-existing failures in content.test.ts (unrelated to audit engine)
 
 **All Acceptance Criteria Met:**
+
 - E01-REQ-12: Crawls max 500 pages, analyzes indexability, CWV, structured data, sitemap/robots, internal links, redirects
 - E01-REQ-13: Analyzes GBP completeness, citations, reviews, top 5 competitor keyword gaps for county terms
 - E01-REQ-14: Audit completes in <4 hours (architecturally designed for <30 min typical)
@@ -128,6 +134,7 @@ deferred: []
 - OKR-6: Audit latency tracking via enrichment events
 
 **Deferred to Next Stories:**
+
 - E01-REQ-15-17: Audit report generation & delivery (Story 4)
 - E01-REQ-19-27: Nurture sequence (Story 5)
 - E01-REQ-21-23: Scheduling integration (Story 6)
@@ -162,12 +169,14 @@ deferred: []
 ## Verification
 
 **Commands:**
+
 - `pnpm typecheck` -- expected: no TypeScript errors
 - `pnpm lint` -- expected: no lint errors (pre-existing warnings OK)
 - `pnpm test` -- expected: all unit tests pass
 - `bun run build` -- expected: builds successfully
 
 **Manual checks:**
+
 - Create test lead → trigger audit → verify completes <4hrs
 - Check audit result has technical, onpage, local, competitive sections
 - Verify each finding has source reference (URL, API endpoint, timestamp)

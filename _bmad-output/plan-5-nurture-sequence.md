@@ -3,8 +3,8 @@ title: 'Nurture Sequence (Days 0-14)'
 type: feature
 ticket: '5'
 created: '2026-12-08'
-status: built
-baseline_revision: 'HEAD'
+status: in-review
+baseline_revision: '0462c27211a152f0a48e66a5d1577e434ef5aba1'
 route: full
 route_source: auto
 risk: medium

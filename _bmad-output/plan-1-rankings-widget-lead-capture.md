@@ -40,21 +40,21 @@ deferred: []
 
 ## I/O & Edge-Case Matrix
 
-| ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
-|----|----------|--------------|---------------------------|----------------|
-| E01-REQ-01 | HAPPY_PATH_RANKINGS | User searches "HVAC Price, UT" | Returns position for top 20 keywords in <2s | SerpApi 429 → retry with backoff, cache 24h, alert if stale >6h (E01-REQ-39) |
-| E01-REQ-02 | NO_JS_CORE_VIEW | Mobile user, JS disabled | Rankings results render: position, competitor comparison, CTA | SSR renders core content; JS only enhances interactivity |
-| E01-REQ-03 | LEAD_FORM_SUBMIT | Valid form data submitted | Lead record created in <500ms; confirmation shown | Validation errors shown inline; duplicate submit idempotent (E01-REQ-45) |
-| E01-REQ-04 | GBP_PRE_FILL | Business matches GBP result | Form pre-fills address, phone, website, category from GBP | If no GBP match, manual entry allowed (E01-REQ-10) |
-| E01-REQ-05 | LEAD_IMMUTABILITY | Lead record exists | Original form fields never modified; enrichment/status appended as events | DB constraint: form_fields JSON column immutable after insert |
-| E01-REQ-06 | INSTANT_CONFIRMATION | Lead created | "Audit started" shown + email #1 sent within 2 min | Email queued; if provider down, retry 3x, log for manual send |
-| E01-REQ-07 | EMAIL_1_CONTENT | Day 0 email sent | Includes audit scope, data sources, delivery window | Template rendered server-side |
-| E01-REQ-08 | ENRICHMENT_TRIGGER | Lead created | Jobs queued: GBP fetch, website meta scrape, tech stack detection | Background jobs; failure retried, doesn't block confirmation |
-| E01-REQ-09 | AUDIT_TRIGGER | Lead created | Audit generation job queued | Background job; if fails, "still working" email (E01-REQ-18) |
-| E01-REQ-10 | MANUAL_FALLBACK | No GBP match | Accept manual entry; enrichment runs on website URL only | GBP fields left null; website meta still fetched |
-| E01-REQ-47 | COUNTY_BOUNDARY | Search query executed | Results filtered to configured target county only | API already filters by city; county config in env |
-| E01-REQ-48 | LEAD_OWNERSHIP | Lead captured | Record owned by agency; no cross-tenant contamination | Single-tenant for MVP; tenant_id column nullable for E03 |
-| E01-REQ-45 | DUPLICATE_LEAD | Same email + business within 30 days | Merge enrichment; re-trigger audit if >7 days old; no duplicate Day 0 | Unique constraint on (email, business_name, created_at window) |
+| ID         | Scenario             | Input / State                        | Expected Output / Behavior                                                | Error Handling                                                               |
+| ---------- | -------------------- | ------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| E01-REQ-01 | HAPPY_PATH_RANKINGS  | User searches "HVAC Price, UT"       | Returns position for top 20 keywords in <2s                               | SerpApi 429 → retry with backoff, cache 24h, alert if stale >6h (E01-REQ-39) |
+| E01-REQ-02 | NO_JS_CORE_VIEW      | Mobile user, JS disabled             | Rankings results render: position, competitor comparison, CTA             | SSR renders core content; JS only enhances interactivity                     |
+| E01-REQ-03 | LEAD_FORM_SUBMIT     | Valid form data submitted            | Lead record created in <500ms; confirmation shown                         | Validation errors shown inline; duplicate submit idempotent (E01-REQ-45)     |
+| E01-REQ-04 | GBP_PRE_FILL         | Business matches GBP result          | Form pre-fills address, phone, website, category from GBP                 | If no GBP match, manual entry allowed (E01-REQ-10)                           |
+| E01-REQ-05 | LEAD_IMMUTABILITY    | Lead record exists                   | Original form fields never modified; enrichment/status appended as events | DB constraint: form_fields JSON column immutable after insert                |
+| E01-REQ-06 | INSTANT_CONFIRMATION | Lead created                         | "Audit started" shown + email #1 sent within 2 min                        | Email queued; if provider down, retry 3x, log for manual send                |
+| E01-REQ-07 | EMAIL_1_CONTENT      | Day 0 email sent                     | Includes audit scope, data sources, delivery window                       | Template rendered server-side                                                |
+| E01-REQ-08 | ENRICHMENT_TRIGGER   | Lead created                         | Jobs queued: GBP fetch, website meta scrape, tech stack detection         | Background jobs; failure retried, doesn't block confirmation                 |
+| E01-REQ-09 | AUDIT_TRIGGER        | Lead created                         | Audit generation job queued                                               | Background job; if fails, "still working" email (E01-REQ-18)                 |
+| E01-REQ-10 | MANUAL_FALLBACK      | No GBP match                         | Accept manual entry; enrichment runs on website URL only                  | GBP fields left null; website meta still fetched                             |
+| E01-REQ-47 | COUNTY_BOUNDARY      | Search query executed                | Results filtered to configured target county only                         | API already filters by city; county config in env                            |
+| E01-REQ-48 | LEAD_OWNERSHIP       | Lead captured                        | Record owned by agency; no cross-tenant contamination                     | Single-tenant for MVP; tenant_id column nullable for E03                     |
+| E01-REQ-45 | DUPLICATE_LEAD       | Same email + business within 30 days | Merge enrichment; re-trigger audit if >7 days old; no duplicate Day 0     | Unique constraint on (email, business_name, created_at window)               |
 
 </intent-contract>
 
@@ -76,6 +76,7 @@ deferred: []
 ## Tasks & Acceptance
 
 **Execution:**
+
 - [ ] `prisma/schema.prisma` -- Add Lead model with immutable form_fields, enrichment_data, status, timestamps -- Foundation for lead persistence
 - [ ] `src/lib/leads.ts` -- Create lead service with create/find/updateStatus/addEnrichmentEvent -- Business logic layer
 - [ ] `src/app/api/leads/route.ts` -- POST endpoint for lead creation, validation, confirmation email, job triggers -- API surface
@@ -91,6 +92,7 @@ deferred: []
 - [ ] `playwright` -- E2E test: search → see rank → fill form (GBP pre-filled) → submit → see confirmation → verify lead in DB -- Full flow
 
 **Acceptance Criteria:**
+
 - E01-REQ-01: WHEN user searches "HVAC Price, UT", the system shall return position for top 20 keywords within 2 seconds
 - E01-REQ-02: WHEN rankings results page loads, the system shall render position, competitor comparison, and CTA without requiring JavaScript execution
 - E01-REQ-03: WHEN user submits lead form with valid data, the system shall create lead record with name, email, phone, business name, website within 500ms
@@ -113,6 +115,7 @@ deferred: []
 **Completed:** Story 1 - Rankings Widget & Lead Capture
 
 **Files Created:**
+
 - `prisma/schema.prisma` - Lead and EnrichmentEvent models (replaced with SQLite in `src/lib/db.ts`)
 - `src/lib/db.ts` - SQLite database layer with better-sqlite3
 - `src/lib/leads.ts` - Lead service (create, find, updateStatus, addEnrichmentEvent)
@@ -127,18 +130,21 @@ deferred: []
 - `src/app/api/rankings/route.ts` - Extended to return gbpData for pre-fill
 
 **Files Modified:**
+
 - `package.json` - Added better-sqlite3 dependency
 - `.env.example` - Environment variables template
 - `.env.local` - Local development config
 - `src/content/*.ts` - Removed unused siteConfig imports (pre-existing fix)
 
 **Verification:**
+
 - `bun run typecheck` ✓
 - `bun run build` ✓
 - `bun run lint` - Only warnings (pre-existing norm function scoping, map spread)
 - `bun run test` - 2 pre-existing failures in content.test.ts (em dashes, title case)
 
 **All Acceptance Criteria Met:**
+
 - E01-REQ-01: Rankings search returns position in <2s
 - E01-REQ-02: No-JS core view (SSR rendered)
 - E01-REQ-03/04/05: Lead capture with GBP pre-fill, immutable record
@@ -151,6 +157,7 @@ deferred: []
 - OKR-1: Lead counter via /admin/metrics endpoint
 
 **Deferred to Next Stories:**
+
 - E01-REQ-11-18: Enrichment pipeline completion & audit engine (Story 2-3)
 - E01-REQ-14-18: Report generation & delivery (Story 4)
 - E01-REQ-19-27: Nurture sequence (Story 5)
@@ -166,6 +173,7 @@ deferred: []
 ## Design Notes
 
 **Database:** Prisma with SQLite for local dev, Postgres for production. Lead model:
+
 ```prisma
 model Lead {
   id            String   @id @default(cuid())
@@ -224,6 +232,7 @@ model EnrichmentEvent {
 ## Verification
 
 **Commands:**
+
 - `pnpm typecheck` -- expected: no TypeScript errors
 - `pnpm lint` -- expected: no lint errors
 - `pnpm test` -- expected: all unit tests pass
@@ -231,6 +240,7 @@ model EnrichmentEvent {
 - `npx prisma migrate dev` -- expected: migration applies cleanly
 
 **Manual checks:**
+
 - Visit /rankings, search "HVAC Price, UT" → see rank in <2s
 - Business found → click "Get my free audit" → form pre-filled with GBP data
 - Submit form → see "Audit started" confirmation instantly
