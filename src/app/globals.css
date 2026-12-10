@@ -302,7 +302,8 @@ html[data-motion-paused] :is(.shimmer, .animate-caret-blink) {
 @utility bg-glow {
   background-image: radial-gradient(
     closest-side,
-    color-mix(in oklab, var(--color-foreground) 8%, transparent),
+    color-mix(in oklab, var(--primary) 30%, transparent),
+    color-mix(in oklab, oklch(0.6 0.25 300) 18%, transparent),
     transparent
   );
 }
