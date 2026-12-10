@@ -105,16 +105,22 @@ async function handleBooking(booking: CalComBooking) {
     reason?: string
   }> = Array.isArray(lead.enrichmentData?.nurtureJobs) ? lead.enrichmentData.nurtureJobs : []
 
-  const updatedJobs = nurtureJobs.map((job) =>
-    job.status === 'pending'
-      ? {
-          ...job,
-          status: 'cancelled',
-          cancelledAt: new Date().toISOString(),
-          reason: 'Booked call',
-        }
-      : job,
-  )
+  const updatedJobs = nurtureJobs.map((job) => {
+    if (job.status !== 'pending') return job
+    return {
+      day: job.day,
+      subject: job.subject,
+      template: job.template,
+      scheduledAt: job.scheduledAt,
+      status: 'cancelled' as const,
+      cancelledAt: new Date().toISOString(),
+      reason: 'Booked call',
+      attempts: job.attempts,
+      sentAt: job.sentAt,
+      error: job.error,
+      nextAttemptAt: job.nextAttemptAt,
+    }
+  })
   updateEnrichmentData(leadId, { nurtureJobs: updatedJobs })
   updateLeadStatus(leadId, 'BOOKED')
 
@@ -168,19 +174,21 @@ export async function GET() {
     const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000)
     const bookings = await fetchRecentBookings(tenMinutesAgo)
 
+    const results = await Promise.allSettled(bookings.map(handleBooking))
+
     let processedCount = 0
     const errors: string[] = []
 
-    for (const booking of bookings) {
-      try {
-        const result = await handleBooking(booking)
-        if (result.processed) processedCount++
-      } catch (error) {
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        if (result.value.processed) processedCount++
+      } else {
+        const booking = bookings[index]
         errors.push(
-          `Booking ${booking.uid}: ${error instanceof Error ? error.message : String(error)}`,
+          `Booking ${booking.uid}: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`,
         )
       }
-    }
+    })
 
     return NextResponse.json({
       success: true,

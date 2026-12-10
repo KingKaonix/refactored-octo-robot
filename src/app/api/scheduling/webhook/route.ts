@@ -66,16 +66,18 @@ export async function POST(req: Request) {
         const nurtureJobs: NurtureJob[] = Array.isArray(lead.enrichmentData?.nurtureJobs)
           ? lead.enrichmentData.nurtureJobs
           : []
-        const updatedJobs = nurtureJobs.map((job) =>
-          job.status === 'pending'
-            ? {
-                ...job,
-                status: 'cancelled',
-                cancelledAt: new Date().toISOString(),
-                reason: 'Booked call',
-              }
-            : job,
-        )
+        const updatedJobs = nurtureJobs.map((job) => {
+          if (job.status !== 'pending') return job
+          return {
+            day: job.day,
+            subject: job.subject,
+            template: job.template,
+            scheduledAt: job.scheduledAt,
+            status: 'cancelled' as const,
+            cancelledAt: new Date().toISOString(),
+            reason: 'Booked call',
+          }
+        })
         updateEnrichmentData(leadId, { nurtureJobs: updatedJobs })
 
         try {

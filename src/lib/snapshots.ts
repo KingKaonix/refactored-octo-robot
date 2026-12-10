@@ -315,7 +315,7 @@ export function getSnapshotById(id: string): MonthlySnapshot | undefined {
 export function getSnapshotsForClient(clientId: string): MonthlySnapshot[] {
   return Array.from(snapshots.values())
     .filter((s) => s.clientId === clientId)
-    .sort((a, b) => b.generatedAt.localeCompare(a.generatedAt))
+    .toSorted((a, b) => b.generatedAt.localeCompare(a.generatedAt))
 }
 
 export function getLatestSnapshotForClient(clientId: string): MonthlySnapshot | undefined {
@@ -397,5 +397,5 @@ export function getCardBySlug(slug: string): ShareableCard | undefined {
 export function getCardsForClient(clientId: string): ShareableCard[] {
   return Array.from(shareableCards.values())
     .filter((c) => c.clientId === clientId)
-    .sort((a, b) => b.generatedAt.localeCompare(a.generatedAt))
+    .toSorted((a, b) => b.generatedAt.localeCompare(a.generatedAt))
 }

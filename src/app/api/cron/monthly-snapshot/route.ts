@@ -13,9 +13,8 @@ export async function POST(req: Request) {
     }
 
     const clients = getAllClients().filter((c: { status: string }) => c.status === 'active')
-    const results = []
 
-    for (const client of clients) {
+    const processClient = async (client: (typeof clients)[0]) => {
       try {
         const snapshot = generateMonthlySnapshot(client.id)
         const card = generateShareableCard(snapshot.id)
@@ -34,23 +33,25 @@ export async function POST(req: Request) {
           })
         }
 
-        results.push({
+        return {
           clientId: client.id,
           businessName: client.businessName,
           snapshotId: snapshot.id,
           cardId: card?.id,
-          status: 'success',
-        })
+          status: 'success' as const,
+        }
       } catch (error) {
         console.error(`Failed to generate snapshot for client ${client.id}:`, error)
-        results.push({
+        return {
           clientId: client.id,
           businessName: client.businessName,
-          status: 'failed',
+          status: 'failed' as const,
           error: String(error),
-        })
+        }
       }
     }
+
+    const results = await Promise.all(clients.map(processClient))
 
     return NextResponse.json({
       processed: clients.length,

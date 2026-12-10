@@ -23,7 +23,7 @@ export function analyzeCompetitive(
       competitors: k.competitors,
       opportunity: calculateOpportunity(k),
     }))
-    .sort((a, b) => b.searchVolume - a.searchVolume)
+    .toSorted((a, b) => b.searchVolume - a.searchVolume)
 
   // Top Competitors
   const competitorMap = new Map<
@@ -52,7 +52,7 @@ export function analyzeCompetitive(
       visibilityScore: Math.round(data.visibilityScore / data.keywords),
       keywordOverlap: data.keywords,
     }))
-    .sort((a, b) => b.visibilityScore - a.visibilityScore)
+    .toSorted((a, b) => b.visibilityScore - a.visibilityScore)
     .slice(0, 5)
 
   // Content Gaps
@@ -140,7 +140,7 @@ function identifyContentGaps(
       competitorUrls: data.competitorUrls,
       searchVolume: data.searchVolume,
     }))
-    .sort((a, b) => b.searchVolume - a.searchVolume)
+    .toSorted((a, b) => b.searchVolume - a.searchVolume)
     .slice(0, 20)
 }
 

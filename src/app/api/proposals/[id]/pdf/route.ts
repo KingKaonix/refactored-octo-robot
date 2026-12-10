@@ -35,20 +35,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
 }
 
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+}
+
 function generateProposalPDF(proposal: Proposal): string {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
-  }
-
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  }
-
   const signedDate = proposal.signedAt ? formatDate(proposal.signedAt) : 'N/A'
   const paidDate = proposal.paidAt ? formatDate(proposal.paidAt) : 'N/A'
 

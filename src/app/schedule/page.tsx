@@ -8,6 +8,10 @@ interface SchedulePageProps {
   searchParams: Promise<{ leadId?: string; eventType?: string }>
 }
 
+function handleEventBooked(data: { uid: string; startTime: string; endTime: string }): void {
+  console.log('Booking confirmed:', data)
+}
+
 export default function SchedulePage({ searchParams }: SchedulePageProps) {
   const [timeZone] = useState<string>(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [leadId, setLeadId] = useState<string>('')
@@ -27,10 +31,6 @@ export default function SchedulePage({ searchParams }: SchedulePageProps) {
     }
     loadParams()
   }, [searchParams])
-
-  const handleEventBooked = async (data: { uid: string; startTime: string; endTime: string }) => {
-    console.log('Booking confirmed:', data)
-  }
 
   if (isLoading) {
     return (

@@ -48,7 +48,7 @@ async function fetchWithRetry(
 ): Promise<Response> {
   let lastError: Error | null = null
 
-  // eslint-disable-next-line no-await-in-loop
+  /* eslint-disable no-await-in-loop */
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const response = await fetch(url, options)
@@ -63,6 +63,7 @@ async function fetchWithRetry(
       await new Promise((resolve) => setTimeout(resolve, delay))
     }
   }
+  /* eslint-enable no-await-in-loop */
 
   throw lastError ?? new Error('Fetch failed after retries')
 }

@@ -43,6 +43,19 @@ interface Proposal {
   signedPdfUrl: string | null
 }
 
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+}
+
 export default function ProposalPage() {
   const params = useParams()
   const searchParams = useSearchParams()
@@ -57,19 +70,6 @@ export default function ProposalPage() {
   const [signerName, setSignerName] = useState('')
   const [paymentProcessing, setPaymentProcessing] = useState(false)
   const [isExpired, setIsExpired] = useState(false)
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)
-  }
-
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    })
-  }
 
   useEffect(() => {
     async function load() {
@@ -290,8 +290,8 @@ export default function ProposalPage() {
                 <div>
                   <h3 className="mb-2 font-semibold text-foreground">Deliverables</h3>
                   <ul className="list-inside list-disc space-y-1">
-                    {proposal.terms.deliverables.map((d, i) => (
-                      <li key={`${d}-${i}`}>{d}</li>
+                    {proposal.terms.deliverables.map((d) => (
+                      <li key={`deliverable-${d.replace(/\s+/g, '-').slice(0, 50)}`}>{d}</li>
                     ))}
                   </ul>
                 </div>

@@ -324,10 +324,12 @@ export async function crawlWebsite(
 
     // Polite delay
     if (pages.length > 0) {
+      // oxlint-disable-next-line no-await-in-loop
       await sleep(delayMs)
     }
 
     const startTime = Date.now()
+    // oxlint-disable-next-line no-await-in-loop
     const fetchResult = await fetchWithTimeout(url, REQUEST_TIMEOUT_MS, redirectChain)
     const loadTime = Date.now() - startTime
     totalLoadTime += loadTime
@@ -371,6 +373,7 @@ export async function crawlWebsite(
     const contentType = response.headers.get('content-type') ?? ''
     if (!contentType.includes('text/html')) continue
 
+    // oxlint-disable-next-line no-await-in-loop
     const html = await response.text()
     const $ = cheerio.load(html)
 

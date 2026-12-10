@@ -88,9 +88,12 @@ export function getDailyMetricsRange(startDate: string, endDate: string): DailyM
   const result: DailyMetric[] = []
   const start = new Date(startDate)
   const end = new Date(endDate)
+  const daysDiff = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
 
-  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-    const dateStr = d.toISOString().slice(0, 10)
+  for (let i = 0; i <= daysDiff; i++) {
+    const current = new Date(start)
+    current.setDate(start.getDate() + i)
+    const dateStr = current.toISOString().slice(0, 10)
     const metric = dailyMetrics.get(dateStr)
     if (metric) {
       result.push(metric)
@@ -139,7 +142,7 @@ export function incrementAuditsGenerated(latencyMs: number): void {
   metric.latencies = latencies
 
   metric.avgAuditLatencyMs = latencies.reduce((a, b) => a + b, 0) / latencies.length
-  const sorted = [...latencies].sort((a, b) => a - b)
+  const sorted = [...latencies].toSorted((a, b) => a - b)
   metric.p50AuditLatencyMs = sorted[Math.floor(sorted.length * 0.5)]
   metric.p90AuditLatencyMs = sorted[Math.floor(sorted.length * 0.9)]
   metric.p99AuditLatencyMs = sorted[Math.floor(sorted.length * 0.99)]
@@ -346,7 +349,7 @@ export function calculateLatencyMetrics(): LatencyMetrics {
     return { p50: 0, p90: 0, p99: 0, avg: 0, count: 0 }
   }
 
-  const sorted = allLatencies.sort((a, b) => a - b)
+  const sorted = allLatencies.toSorted((a, b) => a - b)
   const avg = allLatencies.reduce((a, b) => a + b, 0) / allLatencies.length
 
   return {

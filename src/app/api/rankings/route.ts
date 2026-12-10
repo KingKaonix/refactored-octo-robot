@@ -10,6 +10,7 @@ type Place = {
   phone?: string
   website?: string
   place_id?: string
+  score?: number
 }
 
 const CITIES: Record<string, string> = {
@@ -21,7 +22,7 @@ const CITIES: Record<string, string> = {
   'carbon-county': 'Carbon County, Utah',
 }
 
-function scorePlace(p: Place) {
+function scorePlace(p: Place): number {
   let score = 0
   if (p.website) score += 25
   if ((p.reviews ?? 0) >= 1) score += 10
@@ -34,7 +35,7 @@ function scorePlace(p: Place) {
   return Math.min(100, score)
 }
 
-function gaps(p: Place) {
+function gaps(p: Place): string[] {
   const g: string[] = []
   if (!p.website) g.push('No website found on listing')
   if ((p.reviews ?? 0) < 10) g.push('Low review count (under 10)')
@@ -43,6 +44,13 @@ function gaps(p: Place) {
   if ((p.reviews ?? 0) === 0) g.push('No reviews')
   if (g.length === 0) g.push('Strong baseline — focus on ranking/content and more reviews')
   return g
+}
+
+function norm(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
 }
 
 async function serp(params: Record<string, string>) {
@@ -92,11 +100,6 @@ export async function GET(req: Request) {
         place_id: r.place_id as string | undefined,
       }))
 
-    const norm = (s: string) =>
-      s
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, ' ')
-        .trim()
     const bnorm = norm(business)
     let found: (Place & { score: number; gaps: string[] }) | null = null
     let gbpData: Place | null = null
@@ -113,7 +116,21 @@ export async function GET(req: Request) {
       }
     }
 
-    const competitors = results.slice(0, 8).map((p) => ({ ...p, score: scorePlace(p) }))
+    const competitors = results.slice(0, 8).map((p) => {
+      const scored: Place = {
+        position: p.position,
+        title: p.title,
+        rating: p.rating,
+        reviews: p.reviews,
+        type: p.type,
+        address: p.address,
+        phone: p.phone,
+        website: p.website,
+        place_id: p.place_id,
+        score: scorePlace(p),
+      }
+      return scored
+    })
 
     return NextResponse.json({
       query: { business, category, city },
