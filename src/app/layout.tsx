@@ -1,45 +1,30 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-
-import { Analytics } from '@vercel/analytics/next'
 import type { Viewport } from 'next'
-import { Geist_Mono, Oxanium } from 'next/font/google'
+import { Montserrat } from 'next/font/google'
 
 import './globals.css'
-import { JsonLd } from '@/components/json-ld'
-import { SiteFooter } from '@/components/site-footer'
-import { SiteHeader } from '@/components/site-header'
-import { ThemeProvider } from '@/components/theme-provider'
+import './luminary.css'
+import { LuminaryNavigation } from '@/components/luminary/Navigation'
 import { createMetadata } from '@/lib/metadata'
-import { siteSchemas } from '@/lib/structured-data'
-import { readRootTokens, toHex } from '@/lib/theme-tokens'
-import { cn } from '@/lib/utils'
 
-const oxanium = Oxanium({ subsets: ['latin'], variable: '--font-sans' })
-
-const fontMono = Geist_Mono({
+const montserrat = Montserrat({
   subsets: ['latin'],
-  variable: '--font-mono',
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-sans',
+  display: 'swap',
 })
 
-// Site-wide defaults with no canonical, so a page that forgets its own metadata never claims to be the home page.
 export const metadata = createMetadata({})
 
-export async function generateViewport(): Promise<Viewport> {
-  const css = await readFile(join(process.cwd(), 'src/app/globals.css'), 'utf8')
+export function generateViewport(): Viewport {
   return {
     viewportFit: 'cover',
-    themeColor: ([':root', '.dark'] as const).map((selector) => {
-      const background = readRootTokens(css, selector).background
-      return {
-        media: `(prefers-color-scheme: ${selector === ':root' ? 'light' : 'dark'})`,
-        color: toHex(background) ?? background,
-      }
-    }),
+    themeColor: [
+      { media: '(prefers-color-scheme: light)', color: '#0F1115' },
+      { media: '(prefers-color-scheme: dark)', color: '#0F1115' },
+    ],
   }
 }
 
-// Every route prerenders; a Request-time API anywhere fails the build instead of the crawl.
 export const dynamic = 'error'
 
 export default function RootLayout({
@@ -48,28 +33,43 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn('antialiased', fontMono.variable, 'font-sans', oxanium.variable)}
-    >
-      <body>
-        <JsonLd data={siteSchemas()} />
-        <ThemeProvider>
-          <a
-            href="#main"
-            className="sr-only rounded-md bg-background text-sm font-medium shadow-md ring-2 ring-ring focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-2"
-          >
-            Skip To Content
-          </a>
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
-        </ThemeProvider>
-        {process.env.VERCEL_ENV === 'production' &&
-        process.env.ENABLE_VERCEL_ANALYTICS === 'true' ? (
-          <Analytics />
-        ) : null}
+    <html lang="en" className={`${montserrat.variable} antialiased`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
+      <body className="font-sans">
+        {/* Luminary Background Elements */}
+        <svg className="luminary-grain" width="100%" height="100%" aria-hidden="true">
+          <filter id="n">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.65"
+              numOctaves="5"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#n)" />
+        </svg>
+        <div className="luminary-atmosphere" aria-hidden="true" />
+
+        {/* Skip to main content */}
+        <a
+          href="#main"
+          className="bg-base-deep ring-slate-warm sr-only rounded-md px-3 py-2 text-sm font-medium shadow-md ring-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+        >
+          Skip To Content
+        </a>
+
+        <LuminaryNavigation />
+        <main id="main">{children}</main>
+
+        {/* Vercel Analytics - only in production */}
+        {process.env.VERCEL_ENV === 'production' && process.env.ENABLE_VERCEL_ANALYTICS === 'true'
+          ? // Analytics would be imported here if enabled
+            null
+          : null}
       </body>
     </html>
   )

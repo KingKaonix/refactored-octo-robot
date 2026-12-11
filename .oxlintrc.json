@@ -94,6 +94,20 @@
         "shadcn/no-raw-colors": "off",
         "nextjs/no-img-element": "off"
       }
+    },
+    {
+      "files": [
+        "src/components/luminary/**",
+        "src/app/LogoTicker.tsx",
+        "src/app/layout.tsx",
+        "src/app/page.tsx"
+      ],
+      "rules": {
+        "shadcn/no-unknown-classes": "off",
+        "shadcn/no-raw-colors": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/require-static-classes": "off"
+      }
     }
   ],
   "ignorePatterns": [

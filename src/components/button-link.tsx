@@ -4,11 +4,17 @@ import { SiteLink, type SiteLinkProps } from '@/components/site-link'
 import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-type ButtonLinkProps = Omit<SiteLinkProps, 'className'> & VariantProps<typeof buttonVariants>
+type ButtonLinkProps = Omit<SiteLinkProps, 'className'> &
+  VariantProps<typeof buttonVariants> & {
+    className?: string
+  }
 
-// A link styled as a Button. cn resolves the variant's conflicting classes, as Button itself does.
-export function ButtonLink({ variant, size, ...props }: ButtonLinkProps) {
+export function ButtonLink({ variant, size, className, ...props }: ButtonLinkProps) {
   return (
-    <SiteLink data-slot="button" className={cn(buttonVariants({ variant, size }))} {...props} />
+    <SiteLink
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
   )
 }

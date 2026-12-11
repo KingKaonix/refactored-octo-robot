@@ -1,26 +1,56 @@
-import { Agents } from '@/components/agents'
-import { AppStarter } from '@/components/app-starter'
-import { Cta } from '@/components/cta'
-import { Faq } from '@/components/faq'
-import { Features } from '@/components/features'
-import { Hero } from '@/components/hero'
-import { Stack } from '@/components/stack'
-import { Steps } from '@/components/steps'
+import { LuminaryConsulting } from '@/components/luminary/Consulting'
+import { LuminaryFAQ } from '@/components/luminary/FAQ'
+import { LuminaryFeatures } from '@/components/luminary/Features'
+import { LuminaryFooter } from '@/components/luminary/Footer'
+import { LuminaryHero } from '@/components/luminary/Hero'
+import { LuminaryIntegrations } from '@/components/luminary/Integrations'
+import { LuminaryClient } from '@/components/luminary/LuminaryClient'
+import { LuminaryPricing } from '@/components/luminary/Pricing'
+import { LuminaryTestimonials } from '@/components/luminary/Testimonials'
 import { createMetadata } from '@/lib/metadata'
+
+import { LogoTicker } from './LogoTicker'
 
 export const metadata = createMetadata({ path: '/' })
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <Stack />
-      <Features />
-      <Steps />
-      <Agents />
-      <AppStarter />
-      <Faq />
-      <Cta />
+      <LuminaryHero />
+      <LogoTicker />
+      <LuminaryFeatures />
+      <div
+        className="luminary-divider luminary-reveal"
+        role="separator"
+        aria-label="Section divider"
+      />
+      <LuminaryConsulting />
+      <div
+        className="luminary-divider luminary-reveal"
+        role="separator"
+        aria-label="Section divider"
+      />
+      <LuminaryPricing />
+      <div
+        className="luminary-divider luminary-reveal"
+        role="separator"
+        aria-label="Section divider"
+      />
+      <LuminaryTestimonials />
+      <div
+        className="luminary-divider luminary-reveal"
+        role="separator"
+        aria-label="Section divider"
+      />
+      <LuminaryIntegrations />
+      <div
+        className="luminary-divider luminary-reveal"
+        role="separator"
+        aria-label="Section divider"
+      />
+      <LuminaryFAQ />
+      <LuminaryFooter />
+      <LuminaryClient />
     </>
   )
 }
