@@ -40,6 +40,7 @@
     "typescript/no-explicit-any": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
+    "react/set-state-in-effect": "warn",
     "react/only-export-components": [
       "warn",
       {

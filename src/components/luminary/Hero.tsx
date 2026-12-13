@@ -60,8 +60,8 @@ export function LuminaryHero() {
         {hero.eyebrow.lead} <br />
         <em>{hero.eyebrow.emphasis}</em>
       </h1>
-      <p className="luminary-hero-sub luminary-reveal luminary-reveal-d2">{hero.description}</p>
-      <div className="luminary-hero-ctas luminary-reveal luminary-reveal-d3">
+      <p className="luminary-reveal luminary-reveal-d2 luminary-hero-sub">{hero.description}</p>
+      <div className="luminary-reveal luminary-reveal-d3 luminary-hero-ctas">
         <Link href="#contact" className="luminary-btn-primary">
           {hero.action.label}
         </Link>
@@ -70,7 +70,7 @@ export function LuminaryHero() {
         </Link>
       </div>
       <div
-        className="luminary-hero-metrics luminary-reveal luminary-reveal-d4"
+        className="luminary-reveal luminary-reveal-d4 luminary-hero-metrics"
         role="list"
         aria-label="Key metrics"
       >

@@ -15,14 +15,14 @@ export function LuminaryFeatures() {
   return (
     <section className="luminary-section" id="features" aria-labelledby="features-title">
       <div className="luminary-container">
-        <p className="luminary-section-tag luminary-reveal">Products</p>
+        <p className="luminary-reveal luminary-section-tag">Products</p>
         <h2
           id="features-title"
-          className="luminary-section-title luminary-reveal luminary-reveal-d1"
+          className="luminary-reveal luminary-reveal-d1 luminary-section-title"
         >
           Four Automated Products — <strong>One Integrated System</strong>
         </h2>
-        <p className="luminary-section-body luminary-reveal luminary-reveal-d2">
+        <p className="luminary-reveal luminary-reveal-d2 luminary-section-body">
           Each product works standalone. Together they form a complete business operating system.
         </p>
 

@@ -7,10 +7,12 @@ allowBuilds:
   esbuild: set this to true or false
   # Hooks install through the prepare script instead.
   lefthook: false
+  netlify-cli: true
   prisma: set this to true or false
   puppeteer: set this to true or false
   # Next optimises images with it.
   sharp: true
+  unix-dgram: set this to true or false
 
 minimumReleaseAgeExclude:
   - '@babel/code-frame@7.29.17'

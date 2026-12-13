@@ -57,19 +57,19 @@ export function LuminaryConsulting() {
       aria-labelledby="consulting-title"
     >
       <div className="luminary-container">
-        <p className="luminary-section-tag luminary-reveal">Consulting</p>
+        <p className="luminary-reveal luminary-section-tag">Consulting</p>
         <h2
           id="consulting-title"
-          className="luminary-section-title luminary-reveal luminary-reveal-d1"
+          className="luminary-reveal luminary-reveal-d1 luminary-section-title"
         >
           Hands-On Consulting, <strong>Not Just Software</strong>
         </h2>
-        <p className="luminary-section-body luminary-reveal luminary-reveal-d2">
+        <p className="luminary-reveal luminary-reveal-d2 luminary-section-body">
           We work with your team to implement, optimize, and scale. From setup to ongoing strategy —
           we stay.
         </p>
 
-        <div className="luminary-pricing-grid luminary-consulting-grid">
+        <div className="luminary-consulting-grid luminary-pricing-grid">
           {consultingItems.map((item, index) => (
             <div
               key={item.number}

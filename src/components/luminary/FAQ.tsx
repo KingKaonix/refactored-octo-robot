@@ -54,8 +54,8 @@ export function LuminaryFAQ() {
       aria-labelledby="faq-title"
     >
       <div className="luminary-container">
-        <p className="luminary-section-tag luminary-reveal">Frequently Asked</p>
-        <h2 id="faq-title" className="luminary-section-title luminary-reveal luminary-reveal-d1">
+        <p className="luminary-reveal luminary-section-tag">Frequently Asked</p>
+        <h2 id="faq-title" className="luminary-reveal luminary-reveal-d1 luminary-section-title">
           Questions we hear <strong>most often</strong>
         </h2>
 

@@ -204,14 +204,14 @@ export function LuminaryIntegrations() {
       aria-labelledby="integrations-title"
     >
       <div className="luminary-container">
-        <p className="luminary-section-tag luminary-reveal">Integrations</p>
+        <p className="luminary-reveal luminary-section-tag">Integrations</p>
         <h2
           id="integrations-title"
-          className="luminary-section-title luminary-reveal luminary-reveal-d1"
+          className="luminary-reveal luminary-reveal-d1 luminary-section-title"
         >
           Connects to <strong>everything you use</strong>
         </h2>
-        <p className="luminary-section-body luminary-reveal luminary-reveal-d2">
+        <p className="luminary-reveal luminary-reveal-d2 luminary-section-body">
           Native integrations with the tools your business already depends on. No middleware
           required.
         </p>

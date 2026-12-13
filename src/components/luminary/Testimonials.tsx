@@ -32,10 +32,10 @@ export function LuminaryTestimonials() {
       aria-labelledby="testimonials-title"
     >
       <div className="luminary-container">
-        <p className="luminary-section-tag luminary-reveal">What Clients Say</p>
+        <p className="luminary-reveal luminary-section-tag">What Clients Say</p>
         <h2
           id="testimonials-title"
-          className="luminary-section-title luminary-reveal luminary-reveal-d1"
+          className="luminary-reveal luminary-reveal-d1 luminary-section-title"
         >
           Trusted by local businesses <strong>who ship faster</strong>
         </h2>

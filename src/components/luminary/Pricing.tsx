@@ -102,14 +102,14 @@ export function LuminaryPricing() {
       aria-labelledby="pricing-title"
     >
       <div className="luminary-container">
-        <p className="luminary-section-tag luminary-reveal">Pricing</p>
+        <p className="luminary-reveal luminary-section-tag">Pricing</p>
         <h2
           id="pricing-title"
-          className="luminary-section-title luminary-reveal luminary-reveal-d1"
+          className="luminary-reveal luminary-reveal-d1 luminary-section-title"
         >
           Simple, Transparent <strong>Pricing</strong>
         </h2>
-        <p className="luminary-section-body luminary-reveal luminary-reveal-d2">
+        <p className="luminary-reveal luminary-reveal-d2 luminary-section-body">
           Choose the products you need. Add more as you grow. All plans include setup, training, and
           ongoing support.
         </p>
