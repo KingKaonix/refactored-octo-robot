@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-import { headerAction } from '@/content/navigation'
+import { SiteLink } from '@/components/site-link'
+import { headerAction, luminaryHeaderNav, luminaryMobileNav } from '@/content/navigation'
 
 export function LuminaryNavigation() {
   const [scrolled, setScrolled] = useState(false)
@@ -18,22 +19,6 @@ export function LuminaryNavigation() {
 
   const closeMobile = () => setMobileOpen(false)
 
-  const navItems = [
-    { href: '#features', label: 'Products' },
-    { href: '#how-it-works', label: 'How It Works' },
-    { href: '#pricing', label: 'Pricing' },
-    { href: '#faq', label: 'FAQ' },
-  ]
-
-  const mobileItems = [
-    { href: '#', label: 'Home', index: '01' },
-    { href: '#features', label: 'Products', index: '02' },
-    { href: '#how-it-works', label: 'How It Works', index: '03' },
-    { href: '#pricing', label: 'Pricing', index: '04' },
-    { href: '#faq', label: 'FAQ', index: '05' },
-    { href: '#contact', label: 'Contact', index: '06' },
-  ]
-
   return (
     <>
       <nav
@@ -47,16 +32,16 @@ export function LuminaryNavigation() {
         </Link>
 
         <ul className="luminary-nav-links" role="menubar">
-          {navItems.map((item) => (
+          {luminaryHeaderNav.map((item) => (
             <li key={item.href} role="none">
-              <a
+              <SiteLink
                 href={item.href}
                 className="luminary-nav-link"
                 role="menuitem"
                 onClick={closeMobile}
               >
                 {item.label}
-              </a>
+              </SiteLink>
             </li>
           ))}
         </ul>
@@ -87,16 +72,16 @@ export function LuminaryNavigation() {
       >
         <div className="luminary-mobile-menu-inner">
           <nav className="luminary-mobile-menu-links" role="navigation">
-            {mobileItems.map((item) => (
-              <a
+            {luminaryMobileNav.map((item) => (
+              <SiteLink
                 key={item.href}
-                href={item.href === '#' ? '/' : item.href}
+                href={item.href}
                 className="luminary-mobile-menu-link"
                 data-index={item.index}
                 onClick={closeMobile}
               >
                 {item.label}
-              </a>
+              </SiteLink>
             ))}
           </nav>
           <div className="luminary-mobile-menu-footer">

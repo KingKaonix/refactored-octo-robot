@@ -4,7 +4,7 @@ import { siteConfig } from '@/config/site'
 export type NavLink = { label: string; href: string; external?: boolean }
 
 // The one action the header offers, beside the menu on phones.
-export const headerAction = { label: 'Request Consultation', href: '#contact' }
+export const headerAction = { label: 'Request Consultation', href: '/#contact' }
 
 export const headerNav: NavLink[] = [
   { label: 'Services', href: '/#features' },
@@ -35,3 +35,23 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
 ]
 
 export const footerNote = { credit: 'Kaos Digital', license: 'All rights reserved' }
+
+export type MobileNavLink = NavLink & { index: string }
+
+export const luminaryHeaderNav: NavLink[] = [
+  { label: 'Products', href: '/#features' },
+  { label: 'How It Works', href: '/#how-it-works' },
+  { label: 'Pricing', href: '/#pricing' },
+  { label: 'Rankings', href: '/rankings' },
+  { label: 'FAQ', href: '/#faq' },
+]
+
+export const luminaryMobileNav: MobileNavLink[] = [
+  { label: 'Home', href: '/', index: '01' },
+  { label: 'Products', href: '/#features', index: '02' },
+  { label: 'How It Works', href: '/#how-it-works', index: '03' },
+  { label: 'Pricing', href: '/#pricing', index: '04' },
+  { label: 'Rankings', href: '/rankings', index: '05' },
+  { label: 'FAQ', href: '/#faq', index: '06' },
+  { label: 'Contact', href: '/#contact', index: '07' },
+]

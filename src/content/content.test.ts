@@ -6,7 +6,14 @@ import { cta } from '@/content/cta'
 import { faq } from '@/content/faq'
 import { features } from '@/content/features'
 import { hero, stack } from '@/content/hero'
-import { footerColumns, footerNote, headerAction, mobileNav } from '@/content/navigation'
+import {
+  footerColumns,
+  footerNote,
+  headerAction,
+  luminaryHeaderNav,
+  luminaryMobileNav,
+  mobileNav,
+} from '@/content/navigation'
 import { notFound } from '@/content/not-found'
 import { steps } from '@/content/steps'
 
@@ -41,6 +48,8 @@ const labels = [
   ...steps.items.map((step) => step.title),
   ...agents.points.map((point) => point.title),
   ...mobileNav.map((link) => link.label),
+  ...luminaryHeaderNav.map((link) => link.label),
+  ...luminaryMobileNav.map((link) => link.label),
   ...footerColumns.flatMap((column) => [column.title, ...column.links.map((link) => link.label)]),
 ].filter((label) => label !== hero.title)
 
@@ -50,6 +59,8 @@ describe('content', () => {
       ...sections,
       headerAction,
       mobileNav,
+      luminaryHeaderNav,
+      luminaryMobileNav,
       footerColumns,
       footerNote,
     ]).filter((text) => DASHES.test(text))
